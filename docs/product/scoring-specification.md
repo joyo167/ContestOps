@@ -16,14 +16,14 @@ This ICPC-style policy governs [Phase 1](../engineering/phase-1-plan.md). It is 
 | Proposed correction | A versioned hypothesis describing a change, its scope and supporting evidence. |
 | Re-execution | A trusted judge runs a submission again to establish a new outcome. Outside ContestOps. |
 | Score simulation | Recalculate standings with supplied outcomes substituted in a private copy of a snapshot. |
-| Human decision | An authorized reviewer's recorded disposition of a particular simulation version. It has no external effect. |
+| Human decision | A [contest director's](requirements.md#permissions-matrix) recorded approval or rejection of an eligible private simulation version with rationale. It has no external effect. |
 
 ## Freeze the inputs
 
 1. Validate contest, participant and problem identity, contest start, attempt ID and submission instant. Normalize timestamps to a common timeline without rounding. Reject missing offsets for absolute times, negative elapsed times, unsupported precision and unknown verdict states. The initial case uses AC and WA as settled values. Additional settled codes need an explicit mapping. Synthetic relative times must have explicit units.
 2. Collapse identical original deliveries by scoped attempt and revision identity. Conflicting participant, problem, submission time or same-version verdict is an integrity error. Quarantine the conflict and block finalization. Distinct IDs remain distinct attempts even at the same instant.
 3. For each included attempt select the latest authoritative revision known at the freeze boundary using source revision order. Retain older versions. Never break an unresolved conflict by arrival time. Missing revisions needed to establish order, missing outcomes and pending attempts make the snapshot incomplete, even after a solve.
-4. Pin the membership and versions. Late revisions cannot mutate a frozen board. A relevant change advances the input epoch and requires a new snapshot and simulation before approval. See [ADR 010](../decisions/010-snapshots.md).
+4. Pin the membership and versions. Late revisions cannot mutate a frozen board. A relevant change advances the input epoch and requires a new snapshot and simulation before either decision. See [ADR 010](../decisions/010-snapshots.md).
 
 ## Calculate a board
 
@@ -43,4 +43,4 @@ Derive the affected IDs from the frozen scope of the correction, independently o
 
 Preserve unaffected attempts exactly. Substitute only candidate verdicts, never identity or time. Score both complete boards independently. Join on the union of participant IDs, showing absent ranks explicitly. Report retained participants' score and rank changes, entrants and departures separately. Count a changed rank for a retained participant when the ordinal differs. A participant can move without a verdict change. Only then extract top-100 views and compare membership at the cutoff.
 
-Incomplete inputs permit diagnostics only. No final impact claim or approval is allowed. Hypothetical outcomes establish conditional arithmetic only. Genuine replacement verdicts require a trusted judge. No backend or AI worker may run participant programs or publish external results. See the [worked investigation](reference-scenario.md) and [review transaction](../architecture/data-flow.md).
+Incomplete inputs permit diagnostics only. Block final impact claims, approval and rejection. Hypothetical outcomes establish conditional arithmetic only. Genuine replacement verdicts require a trusted judge. No backend or AI worker may run participant programs or publish external results. See the [worked investigation](reference-scenario.md) and [review transaction](../architecture/data-flow.md).

@@ -8,15 +8,15 @@ An unexpected series of wrong answers could reflect a difficult problem, a fault
 
 | User | Question |
 | --- | --- |
-| Coordinator | Which incidents need attention, and what is their potential scope? |
-| Judge or problem setter | Which submissions and verdict versions support this interpretation? |
-| Support staff | Are several participants reporting the same issue? |
-| Authorized reviewer | What evidence and policy justify a decision, and what would change under a simulation? |
-| Operator | Is the source healthy, and how current is our view? |
+| Participant | How can I report a problem privately and find my receipt? |
+| Problem setter | Which evidence supports a proposed correction to my assigned problem? |
+| Reviewer | Can I reconstruct the investigation and decision from authorized history? |
+| Contest director | Is this private simulation eligible for a decision, and what rationale supports it? |
+| Public visitor | What can I learn from a sanitized synthetic demonstration? |
 
 ## Initial investigation path
 
-Start with a narrow investigation path. Use synthetic data until real access is authorized. Read an allowed contest through a controlled adapter, show verdict history and freshness, attach a complaint to an incident and let a reviewer record a disposition with its supporting evidence. A second reviewer should be able to reconstruct the decision later, even if the source verdict changes.
+Start with a narrow investigation path. Use synthetic data until real access is authorized. Read an allowed contest through a controlled adapter, show verdict history and freshness, attach a complaint to an incident and let the assigned problem setter propose a correction. A contest director can approve or reject an eligible private simulation with a rationale. A reviewer should be able to reconstruct the decision later, even if the source verdict changes.
 
 First build a deterministic [private score simulation](scoring-specification.md) from supplied observations. Use the [Problem C investigation](reference-scenario.md) as the worked case. Incident Detail will be the first full-stack interface, followed by durable processing and transactional human review. Statistical anomaly detection comes later. These capabilities are still in design.
 
@@ -28,7 +28,7 @@ First build a deterministic [private score simulation](scoring-specification.md)
 - Keep manual search, case management and review usable when AI is unavailable.
 - Keep simulated outcomes isolated from official records. The initial integration has no write path to the judge.
 
-**Human authority is mandatory.** Only an authorized person may decide how a sensitive case is resolved. An internal approval applies only to a private simulation. The backend and AI workers must never execute participant programs. ContestOps must never automatically modify external results. Any official action remains outside the initial product. A model or agent must never modify official contest results.
+**Human authority is mandatory.** The [permissions matrix](requirements.md#permissions-matrix) reserves both decisions for contest directors. AI agents may investigate and recommend within scope. The backend and AI workers must never execute participant programs. ContestOps must never automatically modify external results. Any official action remains outside the initial product. A model or agent must never publish or change standings, including private ones.
 
 ## Longer-term possibilities
 

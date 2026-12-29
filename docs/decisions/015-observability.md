@@ -38,7 +38,7 @@ High-cardinality telemetry or cascading retries could worsen overload. Bound lab
 
 ## Evidence
 
-The [failure matrix](../architecture/reliability-security.md#failure-handling-matrix) defines future exercises. No recovery results exist.
+The [failure matrix](../architecture/reliability-security.md#failure-handling-matrix) defines future exercises. The [capacity protocol](../engineering/capacity-plan.md#proposed-measurement-protocol) separates API latency, database contention, queue age, memory pressure and inference across reader counts, ingestion modes and AI profiles. No application measurements exist.
 
 ## Conditions for reconsideration
 

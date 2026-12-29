@@ -10,6 +10,8 @@ Use one numbered record per decision. Copy the [template](000-template.md), choo
 
 Phase 0J consolidates the Phase 0A proposals. No design has been validated by application benchmarks. ADR 006 accepts local evaluation only. ADR 008 selects Azure while deployment remains conditional. ADR 009 accepts Docker Compose and leaves Kubernetes experimental.
 
+**2026-12-30 clarification** — External engineering review of `02e4e97` approved the architecture and Phase 1 contract subject to these corrections. ADRs 007, 012, 013 and 014 clarify [role authority](../product/requirements.md#permissions-matrix) and [transaction boundaries](../architecture/database-design.md#atomic-decision-transaction). ADR 015 links the expanded [measurement protocol](../engineering/capacity-plan.md#proposed-measurement-protocol). Original record dates, numbering and statuses are preserved.
+
 Dates identify when records were written. When a decision changes, preserve its history, link the replacement and mark the earlier record superseded. Update the architecture and progress tracker after review.
 
 | Record | Status |

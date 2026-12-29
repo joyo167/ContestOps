@@ -7,7 +7,7 @@ Version labels are planned milestones. No application release has shipped. Each 
 - **Learn** how to turn organizer needs into testable requirements, identify trust boundaries and document trade-offs.
 - **Engineer** the repository foundation in 0A. In subsequent planning, define the first investigation, scoring semantics, data permissions and failure behavior.
 - **Deliver** a repository map, vision, requirements, architecture, decision records, design principles and reviewed acceptance scenarios.
-- **Completion criteria** — Reviewers can trace a representative incident from read-only input to human disposition, identify unresolved assumptions and agree on the scope of Phase 1. Repository validation alone does not complete Phase 0.
+- **Completion criteria** — Engineering reviewers can trace a representative incident from read-only input to a private contest director decision, identify unresolved assumptions and agree on the scope of Phase 1. Repository validation alone does not complete Phase 0.
 
 ## Phase 1 — Deterministic scoring and evidence
 
@@ -28,7 +28,7 @@ Version labels are planned milestones. No application release has shipped. Each 
 - **Learn** idempotency, concurrency, retry policies, access control and audit semantics.
 - **Engineer** recoverable imports, evidence versioning and authorized incident review.
 - **Deliver** worker processing, case history, review controls and recovery tests.
-- **Completion criteria** — Duplicate delivery and interrupted work preserve a single logical effect. Denied reviews leave decisions unchanged. Approved reviews can be reconstructed without AI.
+- **Completion criteria** — Duplicate delivery and interrupted work preserve a single logical effect. Denied requests leave the simulator unchanged. Contest director decisions commit atomically and can be reconstructed without AI.
 
 ## Phase 4 — Contest simulator and statistical anomaly detection
 
@@ -98,4 +98,4 @@ Version labels are planned milestones. No application release has shipped. Each 
 - **Learn** user research, outcome evaluation, release readiness and technical communication.
 - **Engineer** a bounded pilot to validate the approved organizer workflows and identify priority fixes.
 - **Deliver** a synthetic demonstration, review findings, release documentation, limitations and evidence for public claims.
-- **Completion criteria** — A reviewer can reproduce the demonstration, inspect decisions and verify published claims. Resolve privacy and release permissions before publication.
+- **Completion criteria** — An engineering reviewer can reproduce the sanitized synthetic demonstration and verify published claims. Authorized contest reviewers can inspect decision history. Resolve privacy and release permissions before publication.

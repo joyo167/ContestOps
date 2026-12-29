@@ -14,7 +14,7 @@ How can reviewers inspect suggestions without delegating authority?
 
 ## Constraints
 
-Enforce scoped access outside the model. Preserve manual review and human-only decisions.
+Enforce scoped access outside the model. Preserve manual review and contest director authority. An AI agent may retrieve authorized evidence, investigate, summarize and recommend. It may never approve, reject, publish or modify standings.
 
 ## Alternatives considered
 

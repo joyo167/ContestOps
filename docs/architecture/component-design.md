@@ -28,10 +28,10 @@ Modules own behavior and writes. A caller requests a use case rather than editin
 
 | Module | Responsibility and output |
 | --- | --- |
-| Identity and authorization | Contest membership, roles and resource access decisions |
+| Identity and authorization | Contest membership, receipt ownership, problem assignments and [role and resource checks](../product/requirements.md#permissions-matrix) |
 | Contests and problems | Contest clock, problem versions and applicable policy |
 | Attempts and verdict history | Normalize observations, preserve revisions and freeze membership |
-| Complaint intake | Validate reports and retain their source references |
+| Complaint intake | Accept private participant reports and restrict receipts to their owners |
 | Incidents | Link complaints, timeline entries and investigation state |
 | Analytics and anomaly detection | Compute descriptive aggregates and later flag statistical deviations |
 | ML classification | Suggest complaint labels with model provenance |
@@ -39,7 +39,7 @@ Modules own behavior and writes. A caller requests a use case rather than editin
 | Document retrieval | Index versioned chunks and return authorized passages |
 | AI investigations | Coordinate bounded tools and produce verifiable draft claims |
 | Rejudge simulation | Validate supplied candidate outcomes and calculate complete score differences |
-| Human review | Check freshness, permissions and private decision transitions |
+| Human review | Expose scoped read-only history to reviewers. Reserve private approval and rejection for eligible contest directors. |
 | Audit records | Append actor, reason, outcome and evidence references |
 | Jobs and event processing | Deduplicate delivery, claim work, retry and dispatch committed notifications |
 

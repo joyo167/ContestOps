@@ -1,6 +1,6 @@
 # Phase 1 implementation contract
 
-**Pending external review and separate authorization. No implementation has started.** The goal is a reproducible Python calculation and an inspectable trace witness. Inputs and expected results are defined by the [scoring specification](../product/scoring-specification.md) and [reference scenario](../product/reference-scenario.md).
+**External review approved this contract subject to the [Phase 0J clarifications](progress.md). Implementation requires separate authorization and has not started.** The goal is a reproducible Python calculation and an inspectable trace witness. Inputs and expected results are defined by the [scoring specification](../product/scoring-specification.md) and [reference scenario](../product/reference-scenario.md).
 
 ## Proposed ownership
 
@@ -35,4 +35,4 @@ Evaluate property-based testing against small exhaustive cases and a simple sort
 
 ## Completion criteria
 
-A reviewer can recreate the environment, run local and CI checks, reproduce the worked boards and witness, trace each penalty to attempts and observe explicit rejection of invalid comparisons. Deliver the domain functions, synthetic examples, tests, CI evidence, usage notes and updated progress. Record unresolved limits and review the work before starting the full-stack phase.
+An engineering reviewer can recreate the environment, run local and CI checks, reproduce the worked boards and witness, trace each penalty to attempts and observe explicit rejection of invalid comparisons. Deliver the domain functions, synthetic examples, tests, CI evidence, usage notes and updated progress. Record unresolved limits and review the work before starting the full-stack phase.

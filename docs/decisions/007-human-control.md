@@ -22,11 +22,15 @@ Automated corrections violate the authority boundary. Informal approvals without
 
 ## Decision
 
-Reserve sensitive decisions for authorized humans. Initial approvals apply only to the private simulator under [ADR 013](013-approval.md). Keep recommendations and simulations separate from decisions and official results.
+Reserve approval and rejection of eligible private simulations for contest directors under [ADR 013](013-approval.md). Apply the [permissions matrix](../product/requirements.md#permissions-matrix) on every request.
+
+- Participants submit private complaints and read only their own receipts and approved public information. Public visitors see only sanitized synthetic demonstrations.
+- Problem setters investigate assigned problems, inspect authorized evidence and propose corrections. Reviewers read authorized evidence, investigation history and decision history. Neither role may decide.
+- AI agents retrieve scoped evidence, investigate, summarize and recommend. They may never approve, reject, publish or modify standings.
 
 ## Reasoning
 
-A reviewer needs to inspect source versions, uncertainty and competing explanations before taking responsibility.
+The contest director must inspect the evidence and explain the outcome. A proposal or a read-only review cannot substitute for that decision.
 
 ## Consequences
 

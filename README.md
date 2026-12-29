@@ -2,7 +2,7 @@
 
 ContestOps is a planned operations and incident investigation platform for programming contest organizers. It aims to help a team trace a complaint to judge evidence, examine its impact and record a human decision.
 
-**Current status** — Phase 0J engineering design submitted for external review. Phase 1 implementation has not started.
+**Current status** — External review approved the Phase 0J architecture and Phase 1 contract subject to the [documented clarifications](docs/engineering/progress.md). Phase 1 implementation has not started.
 
 This repository contains documentation, repository conventions and empty module directories. There is no application, API, trained model, dashboard, deployment or benchmark yet.
 
@@ -17,8 +17,9 @@ When a contestant reports a questionable verdict, the organizer may have to reco
 ## Who it is for
 
 - **Contest organizers and coordinators** need a shared account of incidents and their impact.
-- **Judges and problem setters** need to compare verdicts and test possible corrections.
-- **Support staff and authorized reviewers** need to connect complaints to cases and explain decisions.
+- **Participants** need to submit private complaints and find their own receipts.
+- **Problem setters** investigate assigned problems and propose corrections.
+- **Reviewers** inspect authorized evidence and history. Only **contest directors** can approve or reject eligible private simulations.
 - **Platform operators** need to distinguish judge problems from delays or faults inside ContestOps.
 
 ## Objectives and planned capabilities
@@ -31,7 +32,7 @@ When a contestant reports a questionable verdict, the organizer may have to reco
 | Keep organizers in control | Isolated rejudge simulation, evidence-backed recommendations, human review and audit history |
 | Understand quality and availability | Machine learning pipelines, neural classification, model evaluation, inference monitoring and infrastructure health |
 
-Development begins with synthetic data. The first RTL Judge integration will be **read-only**. ContestOps must never execute participant programs or automatically change official results. Human approvals apply only to private simulations. Organizers must be able to investigate and review evidence with inference disabled.
+Development begins with synthetic data. The first RTL Judge integration will be **read-only**. ContestOps must never execute participant programs or automatically change official results. The [permissions matrix](docs/product/requirements.md#permissions-matrix) limits AI agents to investigation and recommendations and public visitors to sanitized synthetic demonstrations. Organizers must be able to investigate and review evidence with inference disabled.
 
 ## Selected architecture
 
@@ -49,7 +50,7 @@ flowchart LR
     DB -->|Case history| API["Modular API"]
     API -->|Reviews and audit events| DB
     API -->|Evidence and recommendations| UI["Web workspace"]
-    UI -->|Human review| API
+    UI -->|Contest director decision| API
 ```
 
 | Area | Initial design and evaluation scope |

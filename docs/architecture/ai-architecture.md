@@ -19,13 +19,13 @@ Initial complaint labels are **Statement**, **Verdict**, **Execution**, **Standi
 
 ```mermaid
 sequenceDiagram
-    participant H as Organizer
+    participant H as Problem setter
     participant A as Application
     participant T as Tool gateway
     participant E as Scoped evidence
     participant M as Optional model
-    H->>A: Investigate this incident
-    A->>A: Bind actor, contest, versions and budget
+    H->>A: Investigate assigned problem
+    A->>A: Check assignment and bind scoped agent permissions, versions and budget
     A->>T: Request permitted evidence
     T->>E: Filter by authorization before retrieval
     E-->>T: Return versioned observations
@@ -56,7 +56,7 @@ Allow only the five operations below. The server supplies actor and contest scop
 | `compare_traces` | Compare supplied traces deterministically without executing submissions. |
 | `preview_impact` | Read or compute a private preview from validated, supplied outcomes. Report missing coverage. |
 
-Deny approval, official publication, evidence deletion, arbitrary SQL, shell commands, submission execution and unrestricted judge credentials. Tools cannot delegate more authority than the caller holds.
+Under the [permissions matrix](../product/requirements.md#permissions-matrix), an AI agent may retrieve authorized evidence, investigate, summarize and recommend. It can never approve, reject, publish or modify standings, even for a contest director. A preview cannot change the active private simulator state. Deny evidence deletion, arbitrary SQL, shell commands, submission execution and unrestricted judge credentials. Tools cannot delegate more authority than the caller holds.
 
 Require structured claims with citations, uncertainty and missing evidence. Validate identifiers, versions, source spans and access again before display. Recompute numerical claims independently. A real citation can still fail to support its claim. Flag conflicting passages, require human interpretation and abstain on insufficient support. Preserve the run's method versions and sanitized tool history.
 

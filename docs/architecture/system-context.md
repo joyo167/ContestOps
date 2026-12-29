@@ -6,10 +6,17 @@ The first evidence source is synthetic. Future RTL Judge observations require a 
 flowchart LR
     Source["Synthetic contest"] -->|Attempts and trials| Ops["ContestOps"]
     Judge["RTL Judge"] -->|Read-only observations| Ops
-    Reporter["Participant or support staff"] -->|Complaint| Ops
+    Reporter["Participant"] -->|Private complaint| Ops
+    Ops -->|Own receipt and approved public information| Reporter
+    Ops -->|Sanitized synthetic demo| Visitor["Public visitor"]
     Rules["Approved rule versions"] --> Ops
-    Ops -->|Evidence and private simulation| Reviewer["Authorized organizer"]
-    Reviewer -->|Private decision| Ops
+    Setter["Problem setter"] -->|Assigned problem proposal| Ops
+    Ops -->|Assigned evidence| Setter
+    Ops -->|Scoped evidence and history| Reviewer["Reviewer"]
+    Ops -->|Eligible private simulation| Director["Contest director"]
+    Director -->|Approve or reject with rationale| Ops
+    Ops -->|Authorized evidence| Agent["AI agent"]
+    Agent -->|Draft findings| Ops
     Ops -->|Health and lag| Operator["Operator"]
 ```
 
@@ -18,9 +25,12 @@ flowchart LR
 | Boundary | Permitted exchange | Required protection |
 | --- | --- | --- |
 | Judge to adapter | Allowed identifiers, timestamps, verdicts and revisions | Validate source, scope and ordering. Keep credentials inside the adapter. Never run participant code in backend or AI workers. |
-| Reporter to application | A complaint and references in an allowed contest | Treat text as untrusted. Separate reports from findings and minimize personal data. |
+| Participant to application | Private complaint, own receipt and approved public information | Validate receipt ownership. Treat text as untrusted and minimize personal data. |
+| Public demonstration | Sanitized synthetic examples only | Isolate the demonstration from contest records and private endpoints. |
 | Rules to investigation | Authorized statement and policy versions | Pin effective versions and surface ambiguity or conflict. Recheck permissions when displaying citations. |
-| Organizer to simulator | Proposed outcomes, rationale and a private decision | Verify role and resource access. A decision has no official effect. |
+| Investigation | Assigned setters inspect scoped evidence and propose corrections. Reviewers read authorized evidence and history. | Neither role grants approval or rejection. |
+| AI agent | Retrieve authorized evidence, investigate, summarize and recommend | Enforce the tool allowlist. Never decide, publish or modify standings. |
+| Contest director to simulator | Approve or reject an eligible private version with a rationale | Enforce the [permissions matrix](../product/requirements.md#permissions-matrix) at commit. A decision has no official effect. |
 | Platform to operator | Redacted health, lag and failure signals | Operational access alone grants no participant data or approval rights. |
 
 A real adapter needs independent reconciliation of source and deployed behavior, stable identifiers, read permissions, clock semantics, rate limits and replay guarantees. Preserve synthetic provenance through storage, retrieval and evaluation. Keep private exports outside Git. See [requirements](../product/requirements.md).

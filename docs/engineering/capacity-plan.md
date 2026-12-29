@@ -34,10 +34,32 @@ The burst replaces one minute of normal traffic. With an initially empty queue, 
 ## Proposed measurement protocol
 
 - Start with exact [seven-attempt correctness](../product/reference-scenario.md), then generate 100, 1,000 and 10,000 participant workloads. Vary ingest at 10, 50 and 110 events/s. Treat the fixed-total burst above as a separate profile.
+- Exercise **1, 5 and 20 concurrent dashboard readers**, each polling every three seconds. Record actual request rates, poll overlap and client scheduling.
+- Compare **single-event versus batched ingestion** with the same event sequence and offered events/s. Record events per request, flush interval and actual requests/s. Measure batch assembly delay separately from receipt latency.
+- Pair **AI-disabled** and **bounded AI-enabled** runs on the same workload and incident schedule. Apply the [investigation budgets](../architecture/ai-architecture.md#investigation-sequence) including one concurrent inference request. Record model, context size, call counts and deadline outcomes. Keep the interruption test AI-disabled.
+- Define each primary configuration by participant count, offered rate, concurrent readers, ingestion mode and batch settings, AI profile and fault scenario. Run **three comparable trials per primary configuration**. Preserve workload seed, revision, environment, warm-up, measurement window, power and memory conditions, concurrent services and raw counts. Change one factor per paired comparison. Report each trial, variation and tail latencies. Avoid extrapolation to production.
+
+### Performance objectives
+
 - At 50 events/s target **p95 receipt latency below 300 ms** from client send to acknowledgement of durable commit. Record failures, timeouts, batch size and end-to-end processing lag separately.
 - Reconcile committed event IDs and durable effects against source manifests after retries, restarts and drain. Target zero lost committed events and zero duplicate committed effects.
 - For the interruption trial use 10,000 participants, 50 events/s continuing through a 30-second worker stop, 20 polling clients and AI disabled. Starting caught up, target return to pre-stop queue depth and lag within two minutes of restart. The pause alone adds 1,500 events. Track receipt availability separately.
-- Run three comparable trials per primary benchmark. Preserve workload seed, revision, environment, warm-up, measurement window, power and memory conditions, concurrent services and raw counts. Report each trial, variation and tail latencies. Avoid extrapolation to production.
+
+### Independent measurements
+
+Collect separate time series on the same trial clock. A slow receipt alone cannot identify database contention, queueing or inference cost.
+
+| Signal | Measurement per configuration and trial |
+| --- | --- |
+| API latency | Separate ingest receipt and dashboard read distributions in milliseconds, including p95, request counts and errors. |
+| Database contention | Lock wait counts and durations, blocked transactions, deadlocks and connection pool waits. |
+| Queue age | Oldest ready job age and enqueue-to-claim delay by work class, alongside backlog depth and drain time. |
+| Memory pressure | System pressure, swap growth and per-process peak working sets over the measurement window. |
+| Inference | Queue wait and model execution latency separately, peak memory, completed requests and timeouts. Mark inference metrics as not applicable for disabled runs. |
+
+### Measured results
+
+None yet. Future reports should identify each configuration and trial, link raw observations and compare them with the objectives separately from the theoretical estimates.
 
 ## Memory planning for 8 GB unified memory
 

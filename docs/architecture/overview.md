@@ -1,6 +1,6 @@
 # Architecture baseline
 
-Phase 0J records the selected design for review. No runtime, deployment or benchmark exists. [Decision records](../decisions/README.md) distinguish constraints, selected designs and experiments.
+Phase 0J records the externally reviewed architecture. No runtime, deployment or benchmark exists. [Decision records](../decisions/README.md) distinguish constraints, selected designs and experiments.
 
 ## Follow one investigation
 
@@ -21,7 +21,7 @@ Start with the [Problem C case](../product/reference-scenario.md). A reviewer ne
 
 A modular monolith shares Python use cases and domain rules between a REST API and a separate background worker. PostgreSQL holds versioned evidence, review history and durable jobs. Keep interactive work separate from expensive imports, simulations and inference. The first full-stack view is **Incident Detail**.
 
-Freeze observations before calculating effects. Preserve source identity, source and capture times, evidence versions and scope. A new verdict may invalidate a pending review without rewriting the earlier case. Proposed outcomes live only in the private simulator. A human decision records intent against an exact version. No execution or write route to the judge exists in this design.
+Freeze observations before calculating effects. Preserve source identity, source and capture times, evidence versions and scope. A new verdict may invalidate a pending review without rewriting the earlier case. Proposed outcomes live only in the private simulator. The [permissions matrix](../product/requirements.md#permissions-matrix) separates setter proposals and read-only review from contest director decisions. Only a director can approve or reject an eligible version, using the [atomic decision transaction](database-design.md#atomic-decision-transaction). No execution or write route to the judge exists in this design.
 
 ## Scaling questions
 
