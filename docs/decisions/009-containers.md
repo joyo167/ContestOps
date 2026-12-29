@@ -1,0 +1,45 @@
+# 009 — Containerization and Kubernetes evaluation
+
+**Date** — 2026-12-29
+
+**Status** — Proposed Docker packaging · Experimental Kubernetes
+
+## Context
+
+The API, worker and database may need reproducible packaging and recovery exercises.
+
+## Problem
+
+Which deployment tools are useful for local repeatability, and what would orchestration add?
+
+## Constraints
+
+The development machine has limited memory. Production adoption is open. No services or clusters are started in Phase 0A.
+
+## Alternatives considered
+
+Native processes minimize overhead. Docker Compose can coordinate local containers. Kubernetes provides additional scheduling and rollout controls at greater operating complexity.
+
+## Decision
+
+Propose Docker packaging in Phase 10A. Evaluate Kubernetes separately as a learning and engineering experiment in Phase 10B.
+
+## Reasoning
+
+Comparing the same workload across setups would reveal whether orchestration improves recovery enough to justify its costs.
+
+## Consequences
+
+Document image architecture, resource limits, startup behavior, cleanup and a simpler fallback.
+
+## Failure modes
+
+Memory exhaustion, incompatible images or misleading readiness probes could invalidate a comparison. Record failures and repeat under documented conditions.
+
+## Evidence
+
+The [environment inventory](../engineering/environment.md) verifies client tools only. No container or cluster behavior has been measured.
+
+## Conditions for reconsideration
+
+Consider production Kubernetes only with demonstrated workload needs, operational capacity and an acceptable cost profile.
