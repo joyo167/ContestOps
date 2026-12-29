@@ -22,7 +22,7 @@ Automated corrections violate the authority boundary. Informal approvals without
 
 ## Decision
 
-Reserve sensitive decisions for authorized humans. Keep recommendations and simulations separate from decisions and official results.
+Reserve sensitive decisions for authorized humans. Initial approvals apply only to the private simulator under [ADR 013](013-approval.md). Keep recommendations and simulations separate from decisions and official results.
 
 ## Reasoning
 

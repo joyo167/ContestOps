@@ -2,7 +2,7 @@
 
 **Date** — 2026-12-29
 
-**Status** — Proposed, conditional
+**Status** — Proposed
 
 ## Context
 
@@ -14,7 +14,7 @@ When would an Azure exercise provide enough evidence to justify its operational 
 
 ## Constraints
 
-₹0 personal spend, no paid service activation and no provisioning or billing changes in Phase 0A. Future cloud work requires explicit authorization.
+₹0 personal spend, no paid service activation and no provisioning or billing changes in Phase 0. Future cloud work requires explicit authorization.
 
 ## Alternatives considered
 
@@ -22,7 +22,7 @@ Local delivery rehearsals avoid cloud exposure. A persistent hosted stack introd
 
 ## Decision
 
-Keep delivery local for now. Consider a temporary Azure for Students exercise only after verifying eligibility, resource limits, teardown and zero personal cost.
+Phase 0J selects Microsoft Azure as provider and Azure for Students as the conditional route. Deployment remains proposed. Verify eligibility, balance, cost protection, regional availability and cleanup under the [cloud gate](../architecture/deployment.md#cloud-gate) before any authorized exercise.
 
 ## Reasoning
 

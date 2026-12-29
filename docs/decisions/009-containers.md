@@ -2,7 +2,7 @@
 
 **Date** — 2026-12-29
 
-**Status** — Proposed Docker packaging · Experimental Kubernetes
+**Status** — Accepted design
 
 ## Context
 
@@ -14,7 +14,7 @@ Which deployment tools are useful for local repeatability, and what would orches
 
 ## Constraints
 
-The development machine has limited memory. Production adoption is open. No services or clusters are started in Phase 0A.
+The development machine has limited memory. Production adoption of Kubernetes remains open. No services or clusters are started in Phase 0.
 
 ## Alternatives considered
 
@@ -22,7 +22,7 @@ Native processes minimize overhead. Docker Compose can coordinate local containe
 
 ## Decision
 
-Propose Docker packaging in Phase 10A. Evaluate Kubernetes separately as a learning and engineering experiment in Phase 10B.
+Phase 0J accepts the Phase 0A packaging proposal. Use Docker and Docker Compose for [local packaging](../architecture/deployment.md) in Phase 10A. Evaluate Kubernetes separately as a learning and engineering experiment in Phase 10B.
 
 ## Reasoning
 

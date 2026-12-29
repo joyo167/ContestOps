@@ -2,7 +2,9 @@
 
 **Date** — 2026-12-29
 
-**Status** — Proposed
+**Status** — Accepted design
+
+Phase 0J accepted the initial direction proposed in Phase 0A.
 
 ## Context
 
@@ -22,7 +24,7 @@ SQLite would simplify local setup but needs contention evaluation for concurrent
 
 ## Decision
 
-Evaluate local PostgreSQL for relational records and transactional review history. Defer pgvector and managed databases.
+Use PostgreSQL for relational records and transactional review history, with Psycopg 3 and explicit versioned SQL migrations. Defer pgvector and managed databases.
 
 ## Reasoning
 
@@ -38,7 +40,7 @@ Overwritten observations, slow joins and unrecoverable backups could undermine i
 
 ## Evidence
 
-Requirements F1, F4 and R4 in the [draft](../product/requirements.md) motivate evaluation. Only client availability has been checked.
+Requirements F1, F4 and R4 in the [requirements](../product/requirements.md) motivate the [relational model](../architecture/database-design.md). Only client availability has been checked.
 
 ## Conditions for reconsideration
 

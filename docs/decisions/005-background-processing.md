@@ -2,7 +2,9 @@
 
 **Date** — 2026-12-29
 
-**Status** — Proposed
+**Status** — Accepted design
+
+Phase 0J accepted the initial direction proposed in Phase 0A.
 
 ## Context
 
@@ -22,7 +24,7 @@ In-process tasks can disappear on exit. A separate broker such as Redis adds a s
 
 ## Decision
 
-Start by evaluating database-backed jobs with transactional enqueueing, short claims, expiring leases and idempotent effects.
+Use [PostgreSQL-backed jobs](../architecture/background-processing.md) with transactional enqueueing, short claims, expiring leases and idempotent effects.
 
 ## Reasoning
 
@@ -42,4 +44,4 @@ The [reliability requirements](../product/requirements.md) describe the intended
 
 ## Conditions for reconsideration
 
-Evaluate a dedicated broker if measured backlog, contention or routing needs exceed the database approach.
+Evaluate Redis, RabbitMQ or Apache Kafka only if measured backlog, contention, routing or replay needs exceed the database approach. Compare recovery semantics and local overhead before selection.

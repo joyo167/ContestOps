@@ -2,7 +2,9 @@
 
 **Date** — 2026-12-29
 
-**Status** — Proposed
+**Status** — Accepted design
+
+Phase 0J accepted the initial direction proposed in Phase 0A.
 
 ## Context
 
@@ -22,7 +24,7 @@ Manual search and deterministic summaries provide baselines. Hosted inference wo
 
 ## Decision
 
-Evaluate a small local model with scoped retrieval and versioned citations. Leave model, runtime and compression choices open.
+Accept evaluation of local open-weight inference with scoped retrieval and versioned citations. Compare quantized candidates under the [investigation budgets](../architecture/ai-architecture.md). Ollama is experimental. Model, runtime and compression choices remain open.
 
 ## Reasoning
 
