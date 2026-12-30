@@ -1,0 +1,42 @@
+{
+  "snapshot": {
+    "contest": "synthetic-1",
+    "start": "2026-01-01T00:00:00Z",
+    "epoch": 1,
+    "participants": ["Ada", "Ben", "Cam"],
+    "problems": ["A", "C"],
+    "attempts": [
+      ["synthetic-1", "s1", "Ada", "A", 10, "min"],
+      ["synthetic-1", "s2", "Ben", "A", 12, "min"],
+      ["synthetic-1", "s3", "Cam", "A", 15, "min"],
+      ["synthetic-1", "s4", "Ada", "C", 20, "min"],
+      ["synthetic-1", "s5", "Ben", "C", 30, "min"],
+      ["synthetic-1", "s6", "Ada", "C", 40, "min"],
+      ["synthetic-1", "s7", "Cam", "C", 45, "min"]
+    ],
+    "revisions": [
+      ["synthetic-1", "s1", 1, "event-1", "AC"],
+      ["synthetic-1", "s2", 1, "event-2", "AC"],
+      ["synthetic-1", "s3", 1, "event-3", "AC"],
+      ["synthetic-1", "s4", 1, "event-4", "WA"],
+      ["synthetic-1", "s5", 1, "event-5", "AC"],
+      ["synthetic-1", "s6", 1, "event-6", "AC"],
+      ["synthetic-1", "s7", 1, "event-7", "WA"]
+    ]
+  },
+  "proposal_version": "correction-1",
+  "problem": "C",
+  "batch": {
+    "contest": "synthetic-1",
+    "problem": "C",
+    "snapshot_id": "3b93f615cd5ac8a951f20976688568e76bfff2acff87745bae92569bb6cb5878",
+    "proposal_version": "correction-1",
+    "results": [
+      ["s4", 1, "event-4", "AC"],
+      ["s5", 1, "event-5", "WA"],
+      ["s6", 1, "event-6", "AC"],
+      ["s7", 1, "event-7", "WA"]
+    ]
+  },
+  "trace": {"bits": "10101", "observed": "00100", "pattern": "101"}
+}

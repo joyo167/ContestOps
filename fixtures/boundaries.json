@@ -1,0 +1,7 @@
+[
+  {"name": "same minute", "times_s": ["601", "659"], "states": ["WA", "AC"], "penalty": 30},
+  {"name": "exact tie", "times_s": ["630", "630", "630"], "states": ["WA", "AC", "AC"], "penalty": 10},
+  {"name": "pending after solve", "times_s": ["600", "660"], "states": ["AC", "PENDING"], "error": "pending"},
+  {"name": "fractional", "times_s": ["59.999998", "59.999999"], "states": ["WA", "AC"], "penalty": 20},
+  {"name": "excess precision", "times_s": ["1.0000001"], "states": ["AC"], "error": "invalid_time"}
+]
