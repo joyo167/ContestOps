@@ -38,7 +38,7 @@ Minute truncation before comparison changes penalties. Missing unchanged candida
 
 ## Evidence
 
-[Hand calculations](../product/reference-scenario.md#hand-calculation) give two changed ranks. RTL Judge parity remains unverified.
+[Hand calculations](../product/reference-scenario.md#hand-calculation) give two changed ranks. The [Phase 1 suite](../../tests/unit/test_scoring.py) compares two-pass results to an independent chronological oracle. [Simulation tests](../../tests/unit/test_simulation.py) cover stale references, full-board movement and exact coverage. [Timing observations](../engineering/performance.md) are local only. RTL Judge parity remains unverified.
 
 ## Conditions for reconsideration
 

@@ -38,7 +38,7 @@ An order conflict or missing attempt could give false certainty. Quarantine conf
 
 ## Evidence
 
-The [late revision scenario](../product/reference-scenario.md#additional-acceptance-scenarios) specifies expected behavior. Storage costs are unknown.
+The [late revision scenario](../product/reference-scenario.md#additional-acceptance-scenarios) specifies expected behavior. The [Phase 1 implementation](../engineering/scoring-engine.md#normalize-and-freeze) retains contiguous source revisions and fingerprints canonical content. [Unit checks](../../tests/unit/test_inputs.py) cover delayed delivery, gaps, replay and conflicts. Persistent storage costs are unknown.
 
 ## Conditions for reconsideration
 

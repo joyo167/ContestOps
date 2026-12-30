@@ -60,7 +60,7 @@ Ada improves her penalty without gaining a solve. Ben loses a solve and still ou
 
 ## Additional acceptance scenarios
 
-These are future checks, with no executable fixtures or test results yet.
+The [Phase 1 unit suite](../../tests/unit/) exercises these scenarios with [synthetic fixtures](../../fixtures/README.md). Stale review checks verify version comparisons only. The approval service remains future work.
 
 | Variation | Expected observation |
 | --- | --- |

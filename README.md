@@ -2,9 +2,18 @@
 
 ContestOps is a planned operations and incident investigation platform for programming contest organizers. It aims to help a team trace a complaint to judge evidence, examine its impact and record a human decision.
 
-**Current status** — External review approved the Phase 0J architecture and Phase 1 contract subject to the [documented clarifications](docs/engineering/progress.md). Phase 1 implementation has not started.
+**Phase 1 — deterministic scoring, private simulation and trace evidence.** The Python core runs locally on synthetic inputs. The project is in implementation-first mode. The web application, database, live judge adapter, AI and deployment are future work.
 
-This repository contains documentation, repository conventions and empty module directories. There is no application, API, trained model, dashboard, deployment or benchmark yet.
+## Run the investigation
+
+From the repository root with Python 3.13, run the standard-library demo.
+
+```sh
+python3.13 -m scripts.demo
+python3.13 -m scripts.demo --json
+```
+
+The supplied trial moves Ada to first place and Ben to second. The detector traces disagree at clock five. A separate incomplete trial stops with a missing-result diagnostic. See [setup, tests and engine internals](docs/engineering/scoring-engine.md), [synthetic inputs](fixtures/README.md) and [local performance observations](docs/engineering/performance.md).
 
 ## Start with one case
 
@@ -36,7 +45,7 @@ Development begins with synthetic data. The first RTL Judge integration will be 
 
 ## Selected architecture
 
-The modular monolith design separates the API and background worker while sharing Python domain and application logic. Arrows show planned flows of data or work.
+The diagram describes future application integration. The modular monolith design separates the API and background worker while sharing Python domain and application logic. Arrows show planned flows of data or work.
 
 ```mermaid
 flowchart LR
@@ -70,14 +79,14 @@ Directories describe ownership. A directory does not imply a separate deployment
 | Location | Intended contents |
 | --- | --- |
 | [apps](apps/) | API, web client and worker entry points |
-| [packages](packages/) | Domain rules and shared contracts |
+| [packages](packages/) | Implemented scoring, simulation, trace evidence and input contracts |
 | [intelligence](intelligence/) | Datasets, experiments, training, inference, retrieval, agents, MCP and evaluation |
 | [database](database/) | Migrations, seeds and queries |
 | [integrations](integrations/) | Controlled RTL Judge adapter and simulator |
 | [infrastructure](infrastructure/) | Docker, Kubernetes and Azure work |
 | [fixtures](fixtures/) | Small, reviewed synthetic examples |
-| [tests](tests/) | Unit, integration, end-to-end and performance checks |
-| [scripts](scripts/) and [workflows](.github/workflows/) | Local utilities and future automation |
+| [tests](tests/) | Implemented unit and property checks. Application test directories are reserved for later phases. |
+| [scripts](scripts/) and [workflows](.github/workflows/) | Demonstration, performance check and Python CI |
 | [docs](docs/) | Product, design, architecture, decisions, engineering and learning |
 
 ## Development principles
