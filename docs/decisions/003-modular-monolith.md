@@ -2,7 +2,9 @@
 
 **Date** — 2026-12-29
 
-**Status** — Proposed
+**Status** — Accepted design
+
+Phase 0J accepted the initial direction proposed in Phase 0A.
 
 ## Context
 
@@ -22,7 +24,7 @@ A single request process risks blocking interactive work. Microservices add netw
 
 ## Decision
 
-Propose a modular Python application with a FastAPI entry point and a separate worker sharing domain rules.
+Use separate Python FastAPI and worker processes sharing application use cases and domain rules. Inject infrastructure adapters behind domain-oriented boundaries.
 
 ## Reasoning
 
@@ -38,7 +40,7 @@ Shared tables may become an implicit interface. Test module contracts and inspec
 
 ## Evidence
 
-The [proposed flow](../architecture/overview.md) identifies shared rules. No load tests establish a need for service extraction.
+The [component design](../architecture/component-design.md) identifies shared rules. No load tests establish a need for service extraction.
 
 ## Conditions for reconsideration
 

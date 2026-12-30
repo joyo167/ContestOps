@@ -2,7 +2,7 @@
 
 **Date** — YYYY-MM-DD
 
-**Status** — Proposed / Accepted constraint / Experimental / Superseded
+**Status** — Proposed / Accepted constraint / Accepted design / Experimental / Superseded
 
 ## Context
 

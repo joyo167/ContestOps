@@ -1,17 +1,19 @@
 # Engineering progress
 
-**Current stage** — Phase 0A — Repository initialization and engineering planning.
+**Phase 0J — external engineering review complete.** Review of `02e4e97` approved the architecture and [Phase 1 contract](phase-1-plan.md) subject to documentation corrections. These clarify the [six roles](../product/requirements.md#permissions-matrix), [atomic decision transaction](../architecture/database-design.md#atomic-decision-transaction) and [benchmark coverage](capacity-plan.md#proposed-measurement-protocol). Phase 1 has not started. The [roadmap](roadmap.md) describes future releases.
 
-Use one row per reviewable task. Update implementation and verification independently. Link to a document, test result, review or commit that supports each status. Keep learning **Unverified** until confirmed by the external teaching workflow. A complete draft still needs review.
+Coverage records material discussed through the external teaching workflow. Independent mastery remains **unverified** throughout Phase 0. Documentation checks, learning coverage and application verification are separate. Use [worked explanations](../learning/README.md) and update each status only against evidence.
 
 | Phase | Task | Learning status | Implementation status | Verification status | Evidence | Remaining work |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0A | Inspect development environment | Unverified | Inventory recorded | Client versions checked | [Inventory](environment.md) | Recheck compatibility when selecting dependencies |
-| 0A | Establish repository and contribution conventions | Unverified | Structure created | Layout, links and ignore rules checked | [Repository map](../../README.md), [contribution guide](../../CONTRIBUTING.md), [agent instructions](../../AGENTS.md) | External review of conventions |
-| 0A | Define product direction and boundaries | Unverified | Draft written | Product review pending | [Vision](../product/vision.md), [requirements](../product/requirements.md) | Resolve initial scope and open questions |
-| 0A | Document architecture and decisions | Unverified | Draft written | Technical review pending | [Overview](../architecture/overview.md), [records](../decisions/README.md) | Review proposed choices and failure handling |
-| 0A | Establish design direction | Unverified | Draft written | Design review pending | [Principles](../design/design-principles.md) | Validate priorities with organizer scenarios |
-| 0A | Map engineering phases and learning | Unverified | Draft written | External review pending | [Roadmap](roadmap.md), [learning guide](../learning/README.md) | Confirm completion criteria |
-| 0 | Review first investigation and system boundaries | Unverified | Not started | Not started | [Draft questions](../product/requirements.md) | Obtain authorization for the next planning task |
-
-Add later tasks as they are authorized. The roadmap is the source for future phase scope. No application work has started.
+| 0A | Repository foundation | Unverified | Foundation completed | Layout, links, ignore rules and initial push checked | [Inventory](environment.md), [repository map](../../README.md), [conventions](../../CONTRIBUTING.md), [instructions](../../AGENTS.md) | Recheck dependency compatibility in Phase 1 |
+| 0B | Product requirements | Covered | Documented | Role boundaries clarified | [Vision](../product/vision.md), [requirements](../product/requirements.md) | Confirm open policy questions |
+| 0C | System design fundamentals | Covered | Documented | Architecture reviewed | [Context](../architecture/system-context.md) | Reconcile future judge boundary |
+| 0D | Networking and API contracts | Covered | Documented | No API tests yet | [REST flows](../architecture/data-flow.md) | Review retry windows and error semantics |
+| 0E | Database engineering | Covered | Documented | No schema or database tests | [Relational model](../architecture/database-design.md) | Verify integrity and locking during implementation |
+| 0F | Software architecture | Covered | Documented | No code yet | [Components](../architecture/component-design.md) | Test module contracts in later phases |
+| 0G | Queues and workers | Covered | Documented | No worker tests yet | [Job lifecycle](../architecture/background-processing.md) | Measure leases and contention later |
+| 0H | Capacity estimation | Covered | Estimates and trial matrix documented | Arithmetic only | [Capacity plan](capacity-plan.md) | Benchmark in later phases |
+| 0I | Reliability and security | Covered | Documented | Exercises pending | [Failure matrix](../architecture/reliability-security.md) | Agree on recovery objectives |
+| 0J | Initial engineering design | Covered | Review corrections documented | Architecture and contract approved subject to corrections | [Architecture](../architecture/overview.md), [decisions](../decisions/README.md), [visual direction](../design/design-principles.md), [worked case](../product/reference-scenario.md) | Confirm corrections in PR #1 |
+| 1 | Deterministic scoring and evidence | Not started | Not started | Not started | [Approved scope](phase-1-plan.md) | Await explicit authorization |
