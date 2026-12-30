@@ -1,8 +1,19 @@
 # ContestOps
 
-ContestOps is a planned operations and incident investigation platform for programming contest organizers. It aims to help a team trace a complaint to judge evidence, examine its impact and record a human decision.
+ContestOps helps programming contest organizers trace a complaint to judge evidence and examine the effect of a possible correction.
 
-**Phase 1 — deterministic scoring, private simulation and trace evidence.** The Python core runs locally on synthetic inputs. The project is in implementation-first mode. The web application, database, live judge adapter, AI and deployment are future work.
+**Phase 2 — v0.1 local synthetic console.** React and FastAPI now use PostgreSQL and the Phase 1 Python engine. Human decisions, live judge integration, AI and deployment remain future work.
+
+## Start the console
+
+Use Python 3.13, uv, PostgreSQL 15 binaries, Node, npm and Make. Run from the repository root.
+
+```sh
+make install
+make dev
+```
+
+Open http://127.0.0.1:5173/ and select Logic Sprint for the original Problem C case. Use `make stop` in another terminal for a clean shutdown. This unauthenticated demo uses synthetic data only. See [setup and testing](docs/engineering/phase-2.md), [schema](docs/architecture/phase-2-schema.md), [REST API](docs/architecture/phase-2-api.md), [interface](docs/design/console.md) and [synthetic interchange](integrations/rtl-judge/README.md).
 
 ## Run the investigation
 
@@ -78,15 +89,15 @@ Directories describe ownership. A directory does not imply a separate deployment
 
 | Location | Intended contents |
 | --- | --- |
-| [apps](apps/) | API, web client and worker entry points |
+| [apps](apps/) | FastAPI and React, with a reserved worker directory |
 | [packages](packages/) | Implemented scoring, simulation, trace evidence and input contracts |
 | [intelligence](intelligence/) | Datasets, experiments, training, inference, retrieval, agents, MCP and evaluation |
 | [database](database/) | Migrations, seeds and queries |
 | [integrations](integrations/) | Controlled RTL Judge adapter and simulator |
 | [infrastructure](infrastructure/) | Docker, Kubernetes and Azure work |
 | [fixtures](fixtures/) | Small, reviewed synthetic examples |
-| [tests](tests/) | Implemented unit and property checks. Application test directories are reserved for later phases. |
-| [scripts](scripts/) and [workflows](.github/workflows/) | Demonstration, performance check and Python CI |
+| [tests](tests/) | Unit, property, PostgreSQL and API checks. Browser tests live in [apps/web/tests](apps/web/tests/). |
+| [scripts](scripts/) and [workflows](.github/workflows/) | Startup, demonstration, performance checks and full-stack CI |
 | [docs](docs/) | Product, design, architecture, decisions, engineering and learning |
 
 ## Development principles

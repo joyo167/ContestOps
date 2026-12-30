@@ -1,5 +1,7 @@
 # Development environment
 
+Use the [v0.1 development guide](phase-2.md) for current setup and shutdown instructions.
+
 Phase 0A inspection on 2026-12-29. These are observed versions on the development machine. They do not select project dependencies or establish compatibility.
 
 | System | Observation |

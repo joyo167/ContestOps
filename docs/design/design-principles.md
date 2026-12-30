@@ -1,6 +1,6 @@
 # Design principles
 
-**Proposed direction for future product surfaces.** No interface or design system has been implemented.
+**Proposed direction for future product surfaces.** See the [Phase 2 console](console.md) for the implemented subset.
 
 ## Visual identity
 

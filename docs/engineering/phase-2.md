@@ -1,0 +1,60 @@
+# Local console v0.1
+
+## Start and stop
+
+Use Python 3.13, uv, Node (24 in CI, 25.8.0 locally), npm, Make and PostgreSQL 15 binaries on PATH. On a Mac with versioned Homebrew PostgreSQL, use `export PATH="$(brew --prefix postgresql@15)/bin:$PATH"` in the current shell if necessary. No system service or Docker is required.
+
+```sh
+make install
+make dev
+```
+
+Visit http://127.0.0.1:5173/ and select Logic Sprint to follow the seven-attempt example. Choose Incident Center, Overlapping detector and Open simulator. Inspect clock 5, compare the statement, then run the complete correction. Try the incomplete version and see why no impact is available. Use Circuit Regional for a larger board and Winter Practice for empty views.
+
+`make dev` starts the project database, applies pending migrations, imports the synthetic data and computes initial private trials. It runs FastAPI and Vite together in the foreground. In a second terminal use `make stop` to stop these servers and the private cluster. Ctrl+C in the foreground stops the two HTTP servers. Stop the database separately with `sh scripts/postgres.sh stop`. A restart uses `make dev` again. Keep this local demo on loopback. Every person with local access can view all synthetic records and compute trials.
+
+| Command | Purpose |
+| --- | --- |
+| make db | Initialize or start a private PostgreSQL cluster and create missing development and test databases |
+| make migrate / make status | Apply or inspect ordered SQL migrations |
+| make seed | Import reviewed fixtures and run the canonical scorer on valid proposals |
+| make test-db | Prepare the test database without clearing any database |
+| make api / make web | Run individual loopback servers on ports 8173 and 5173 in separate terminals |
+| make contracts | Regenerate TypeScript from the current FastAPI OpenAPI model |
+| make test | Python lint, formatting, strict typing, tests and domain coverage |
+| make web-test | ESLint, Vitest, TypeScript and Vite build |
+| make browser | Seed contestops_test and exercise separate test servers on ports 8174 and 5174 |
+
+## Database setup and recovery
+
+The [startup script](../../scripts/postgres.sh) uses the existing binaries to initialize only `.cache/postgres/data`, with a private socket in `.cache/postgres` and port number 55432. TCP is disabled. Local trust is confined to that owner-only directory. The cluster role is `contestops`. Do not grant other users access to the directory. The local setup needs no password. The [example environment](../../.env.example) documents the optional exported database name. There is no automatic dotenv loader. Normal development uses `contestops_dev`. Automated tests use `contestops_test`. CI uses a temporary service on loopback with run-scoped disposable configuration. No shared server on 5432 is involved.
+
+```sh
+psql -h "$PWD/.cache/postgres" -p 55432 -U contestops -d contestops_dev
+.venv/bin/python -m database.migrate --test --status
+```
+
+[Migration discovery](../../database/migrate.py) requires contiguous NNN_name.sql files starting at 001. An advisory lock serializes the checksummed ledger and pending scripts in one transaction. A failure rolls back the batch. Read the filename and SQL error, correct unapplied SQL and retry. If an applied file changed, restore the original content from Git and append a new numbered migration for any correction. Never edit the ledger to suppress a mismatch. Stop and inspect a conflicting import before retrying. See the [interchange contract](../../integrations/rtl-judge/README.md).
+
+For a connection failure check `.cache/postgres/server.log`, binary versions, socket path length and available ports. Check readiness at http://127.0.0.1:8173/api/v1/ready and run `make status`. A missing table requires migration. An empty contest catalog needs seeding. Use a short checkout path without single quotes. For a stale console PID run `make stop` and verify process identity before manual cleanup. A busy port is a reason to inspect its owner. Never stop an unrelated service or delete a cluster to free a port.
+
+## Synthetic inputs
+
+[The generator](../../database/seeds/demo.py) uses Python 3.13 and seed 10101. Regional attempts follow participant skill, problem difficulty, progression and retries. Every 47th attempt has a pending revision followed by settlement. The hypothetical C batch flips selected verdicts including two single-attempt teams to exercise entry and departure. It makes no claim about judge outcomes.
+
+| Dataset | Participants | Problems | Attempts | Revisions | Cases / complaints |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Logic Sprint | 3 | 2 | 7 | 7 | 3 / 5 |
+| Circuit Regional | 160 | 6 | 1,198 | 1,223 | 3 / 5 |
+| Winter Practice | 0 | 1 | 0 | 0 | 0 / 0 |
+| Three valid boundary boards combined | 3 | 6 | 7 | 7 | 0 / 0 |
+
+Each investigated contest has two epochs and six proposal versions. Epoch zero is an older freeze of the same evidence for stale checks. The first C statement omits overlap policy. The second requires overlap. Complaint links are manually supplied. The ambiguous incident and missing parity capture remain unresolved. Invalid Phase 1 boundary inputs remain rejection fixtures outside storage.
+
+## Verification and limitations
+
+Run `make test-db`, `make test`, `make contracts`, `make web-test` and `make browser`. Local Playwright uses installed Chrome. CI installs pinned Playwright's Chromium. Tests create random schemas only after checking database and role and remove just those schemas. Browser tests reuse idempotent synthetic test data. Integration checks compare the [SQL oracle](../architecture/phase-2-schema.md) with Phase 1 for both investigated contests, empty and boundary boards, multiple revisions, bytewise ties and indirect movement. Local results were 135 Pytest tests, 401/401 domain statements and 84/84 branches, two component tests and six browser journeys. These coverage figures measure the domain only.
+
+Local Apple M2 with 8 GiB RAM, Python 3.13.7 and PostgreSQL 15.17. After one warm-up per route, five sequential loopback HTTP calls per route including body reads gave regional medians of 5.26 ms for overview, 16.00 ms for first-page standings, 8.82 ms for C evidence and 36.08 ms for a repeat private simulation. The last operation recomputes both boards and compares the persisted result. These measurements cover one client and warm data. The [capacity objectives](capacity-plan.md) remain unverified.
+
+The demo bulk-loads small histories and paginates derived lists in memory. Its source catalog is fixed per contest. It has no real judge connection, identity enforcement, decisions, publication, worker recovery, inference or deployment. Phase 3 must establish authorization, reliable job processing, transactional review, retry behavior and recovery tests before private operational use. See the [API](../architecture/phase-2-api.md) and [interface notes](../design/console.md).
