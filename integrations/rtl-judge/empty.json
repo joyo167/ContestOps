@@ -1,0 +1,8 @@
+{
+  "source": "synthetic-v1",
+  "title": "Winter Practice",
+  "minutes": 120,
+  "observed": "2026-01-01T00:00:00Z",
+  "problems": {"A": "Bit count"},
+  "snapshot": {"contest":"practice","epoch":1,"start":"2026-01-01T00:00:00Z","participants":[],"problems":["A"],"attempts":[],"revisions":[]}
+}
