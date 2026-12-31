@@ -1,0 +1,162 @@
+{
+  "format": "rtl-synthetic-v1",
+  "contest": {
+    "id": "rtl-demo",
+    "startTime": "2026-01-01T00:00:00.000Z",
+    "endTime": "2026-01-01T01:00:00.000Z",
+    "isPublished": true
+  },
+  "problemIds": [
+    "p1",
+    "p2"
+  ],
+  "userIds": [
+    "Ada",
+    "Ben",
+    "Cam"
+  ],
+  "epoch": 1,
+  "submissionCount": 6,
+  "submissions": [
+    {
+      "contestId": "rtl-demo",
+      "id": "a1",
+      "userId": "Ada",
+      "problemId": "p1",
+      "submittedAt": "2026-01-01T00:10:01.000Z",
+      "verdict": "WA",
+      "attemptNum": 1
+    },
+    {
+      "contestId": "rtl-demo",
+      "id": "a2",
+      "userId": "Ada",
+      "problemId": "p1",
+      "submittedAt": "2026-01-01T00:10:59.000Z",
+      "verdict": "AC",
+      "attemptNum": 2
+    },
+    {
+      "contestId": "rtl-demo",
+      "id": "a3",
+      "userId": "Ada",
+      "problemId": "p1",
+      "submittedAt": "2026-01-01T00:11:00.000Z",
+      "verdict": "AC",
+      "attemptNum": 3
+    },
+    {
+      "contestId": "rtl-demo",
+      "id": "b1",
+      "userId": "Ben",
+      "problemId": "p1",
+      "submittedAt": "2026-01-01T00:10:30.000Z",
+      "verdict": "WA",
+      "attemptNum": 1
+    },
+    {
+      "contestId": "rtl-demo",
+      "id": "b2",
+      "userId": "Ben",
+      "problemId": "p1",
+      "submittedAt": "2026-01-01T00:10:30.000Z",
+      "verdict": "AC",
+      "attemptNum": 2
+    },
+    {
+      "contestId": "rtl-demo",
+      "id": "c1",
+      "userId": "Cam",
+      "problemId": "p2",
+      "submittedAt": "2026-01-01T00:01:00.000Z",
+      "verdict": "WA",
+      "attemptNum": 1
+    }
+  ],
+  "history": [
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "a1",
+      "order": 1,
+      "eventId": "a1-v1",
+      "verdict": "pending"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "a1",
+      "order": 2,
+      "eventId": "a1-v2",
+      "verdict": "WA"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "a2",
+      "order": 1,
+      "eventId": "a2-v1",
+      "verdict": "pending"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "a2",
+      "order": 2,
+      "eventId": "a2-v2",
+      "verdict": "AC"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "a3",
+      "order": 1,
+      "eventId": "a3-v1",
+      "verdict": "pending"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "a3",
+      "order": 2,
+      "eventId": "a3-v2",
+      "verdict": "AC"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "b1",
+      "order": 1,
+      "eventId": "b1-v1",
+      "verdict": "pending"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "b1",
+      "order": 2,
+      "eventId": "b1-v2",
+      "verdict": "WA"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "b2",
+      "order": 1,
+      "eventId": "b2-v1",
+      "verdict": "pending"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "b2",
+      "order": 2,
+      "eventId": "b2-v2",
+      "verdict": "AC"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "c1",
+      "order": 1,
+      "eventId": "c1-v1",
+      "verdict": "pending"
+    },
+    {
+      "contestId": "rtl-demo",
+      "submissionId": "c1",
+      "order": 2,
+      "eventId": "c1-v2",
+      "verdict": "WA"
+    }
+  ]
+}

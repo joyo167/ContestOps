@@ -16,6 +16,8 @@ The command prints a snapshot digest on success. Failures return a nonzero exit 
 
 ## Mapping still open
 
+The Phase 2 [source compatibility matrix](compatibility.md) separates the GET and worker paths. The [offline v1 adapter](../rtl_v1.py) requires explicit synthetic history. [Upstream export requirements](export-requirements.md) remain open.
+
 Read-only inspection of a local RTL Judge checkout at `2311e17` covered the Prisma ContestSubmission model and contest standings handler. The model exposes a scoped submission ID, contest, problem, user, submission time, attempt number and verdict. The handler chooses earliest AC, counts strictly earlier non-AC submissions and uses elapsed whole minutes plus 20 per failure. Its final comparison uses solves and penalty. These observations leave the following gaps.
 
 - Attempt number does not establish a verdict revision sequence. An authoritative immutable event stream, epoch and retry contract are missing from the inspected surface.

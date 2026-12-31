@@ -36,7 +36,7 @@ ignore = ["E501"]
 
 [tool.mypy]
 strict = true
-files = ["apps/api", "database", "packages", "scripts", "tests"]
+files = ["integrations", "apps/api", "database", "packages", "scripts", "tests"]
 explicit_package_bases = true
 
 [tool.coverage.run]
