@@ -59,7 +59,7 @@ Collect separate time series on the same trial clock. A slow receipt alone canno
 
 ### Measured results
 
-None yet. Future reports should identify each configuration and trial, link raw observations and compare them with the objectives separately from the theoretical estimates.
+No application results yet. The [Phase 1 observations](performance.md) cover a single-process domain calculation only. Future reports should identify each configuration and trial, link raw observations and compare them with the objectives separately from the theoretical estimates.
 
 ## Memory planning for 8 GB unified memory
 

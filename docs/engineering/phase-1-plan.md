@@ -1,10 +1,10 @@
 # Phase 1 implementation contract
 
-**External review approved this contract subject to the [Phase 0J clarifications](progress.md). Implementation requires separate authorization and has not started.** The goal is a reproducible Python calculation and an inspectable trace witness. Inputs and expected results are defined by the [scoring specification](../product/scoring-specification.md) and [reference scenario](../product/reference-scenario.md).
+**Approved Phase 1 contract.** The Python implementation and local checks are documented in the [engineering guide](scoring-engine.md) and [performance report](performance.md). The work order below preserves the original acceptance criteria. The goal is a reproducible Python calculation and an inspectable trace witness. Inputs and expected results are defined by the [scoring specification](../product/scoring-specification.md) and [reference scenario](../product/reference-scenario.md).
 
-## Proposed ownership
+## Module ownership
 
-| Location | Future deliverable |
+| Location | Deliverable |
 | --- | --- |
 | Repository root | Python project metadata, reproducible dependency resolution and setup instructions |
 | `packages/domain/` | Framework-independent value types, snapshot validation, pair scoring, ranking, simulation, differences and pattern witness functions |

@@ -1,8 +1,10 @@
 # Engineering progress
 
-**Phase 0J — external engineering review complete.** Review of `02e4e97` approved the architecture and [Phase 1 contract](phase-1-plan.md) subject to documentation corrections. These clarify the [six roles](../product/requirements.md#permissions-matrix), [atomic decision transaction](../architecture/database-design.md#atomic-decision-transaction) and [benchmark coverage](capacity-plan.md#proposed-measurement-protocol). Phase 1 has not started. The [roadmap](roadmap.md) describes future releases.
+**Phase 1 — implementation-first mode.** Deterministic scoring, simulation and evidence verification are implemented for synthetic inputs. Phase 2 has not started.
 
-Coverage records material discussed through the external teaching workflow. Independent mastery remains **unverified** throughout Phase 0. Documentation checks, learning coverage and application verification are separate. Use [worked explanations](../learning/README.md) and update each status only against evidence.
+Phase 0 was merged in PR #1 after final approval of `eafd0d5`. Review of `02e4e97` approved the architecture and [Phase 1 contract](phase-1-plan.md) subject to documentation corrections. These clarify the [six roles](../product/requirements.md#permissions-matrix), [atomic decision transaction](../architecture/database-design.md#atomic-decision-transaction) and [benchmark coverage](capacity-plan.md#proposed-measurement-protocol). The [roadmap](roadmap.md) describes future releases.
+
+Coverage records material discussed through the external teaching workflow. Independent mastery remains **unverified** in Phases 0 and 1. Documentation checks, learning coverage and application verification are separate. Use [worked explanations](../learning/README.md) and update each status only against evidence.
 
 | Phase | Task | Learning status | Implementation status | Verification status | Evidence | Remaining work |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -11,9 +13,11 @@ Coverage records material discussed through the external teaching workflow. Inde
 | 0C | System design fundamentals | Covered | Documented | Architecture reviewed | [Context](../architecture/system-context.md) | Reconcile future judge boundary |
 | 0D | Networking and API contracts | Covered | Documented | No API tests yet | [REST flows](../architecture/data-flow.md) | Review retry windows and error semantics |
 | 0E | Database engineering | Covered | Documented | No schema or database tests | [Relational model](../architecture/database-design.md) | Verify integrity and locking during implementation |
-| 0F | Software architecture | Covered | Documented | No code yet | [Components](../architecture/component-design.md) | Test module contracts in later phases |
+| 0F | Software architecture | Covered | Documented | Domain tests only | [Components](../architecture/component-design.md) | Test module contracts in later phases |
 | 0G | Queues and workers | Covered | Documented | No worker tests yet | [Job lifecycle](../architecture/background-processing.md) | Measure leases and contention later |
 | 0H | Capacity estimation | Covered | Estimates and trial matrix documented | Arithmetic only | [Capacity plan](capacity-plan.md) | Benchmark in later phases |
 | 0I | Reliability and security | Covered | Documented | Exercises pending | [Failure matrix](../architecture/reliability-security.md) | Agree on recovery objectives |
-| 0J | Initial engineering design | Covered | Review corrections documented | Architecture and contract approved subject to corrections | [Architecture](../architecture/overview.md), [decisions](../decisions/README.md), [visual direction](../design/design-principles.md), [worked case](../product/reference-scenario.md) | Confirm corrections in PR #1 |
-| 1 | Deterministic scoring and evidence | Not started | Not started | Not started | [Approved scope](phase-1-plan.md) | Await explicit authorization |
+| 0J | Initial engineering design | Covered | Review corrections documented | Final external approval | [Architecture](../architecture/overview.md), [decisions](../decisions/README.md), [visual direction](../design/design-principles.md), [worked case](../product/reference-scenario.md) | Merged in PR #1 |
+| 1 | Frozen snapshots, scoring, simulation and traces | Unverified | Implemented for synthetic inputs | 97 local tests passed, 100% domain line and branch coverage | [Engine and tests](scoring-engine.md), [contract](phase-1-plan.md) | External implementation review |
+| 1 | Reproducibility and local performance | Unverified | Locked Python tooling, demo and CI workflow | Local checks and three timing trials per workload | [Measurements](performance.md), [workflow](../../.github/workflows/domain.yml) | Review CI on the pull request |
+| 2 | Initial full-stack application | Not started | Not started | Not started | [Roadmap](roadmap.md) | Await separate authorization |

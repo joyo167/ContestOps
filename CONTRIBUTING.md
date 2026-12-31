@@ -14,7 +14,7 @@ Start with the [current status](README.md), [progress tracker](docs/engineering/
 
 - For documentation changes, inspect rendered structure, internal links, diagrams, filenames and the accuracy of status claims. Check ignore rules when adding fixture or artifact paths.
 - For future code, test business rules at the unit level, persistence and adapter boundaries through integration tests, and critical organizer journeys end to end. Cover failure, retries, authorization and inference-off behavior where relevant.
-- Record the commands run, results, missing checks and their reasons. For measurements, include workload, hardware, method and units. Phase 0A has no application test suite.
+- Record the commands run, results, missing checks and their reasons. For measurements, include workload, hardware, method and units. For Phase 1 changes, run the [locked local checks](docs/engineering/scoring-engine.md#reproduce-the-checks) before pushing.
 - Update affected documentation, decision records and [progress](docs/engineering/progress.md) in the same change. Keep proposals, experiments and verified behavior distinct. Only the external teaching workflow verifies learning.
 
 ## Pull request checklist

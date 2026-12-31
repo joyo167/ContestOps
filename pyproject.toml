@@ -1,0 +1,37 @@
+[project]
+name = "contestops"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = ["coverage", "hypothesis", "mypy", "pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 96
+include = ["*.py", "pyproject.toml"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+strict = true
+files = ["packages", "scripts", "tests"]
+explicit_package_bases = true
+
+[tool.coverage.run]
+branch = true
+source = ["packages.domain"]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+fail_under = 95

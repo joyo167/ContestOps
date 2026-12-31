@@ -25,7 +25,21 @@ Phase 0A inspection on 2026-12-29. These are observed versions on the developmen
 
 The unversioned `python` and `pip` commands were absent from PATH. The versioned commands were available. Git over HTTPS can operate independently of the GitHub CLI.
 
-## Constraints and limits of this inspection
+## Phase 1 development tools
+
+The [setup guide](scoring-engine.md#setup) uses local CPython 3.13.7 and uv 0.11.12. The standard-library domain has no third-party runtime dependencies. Development dependencies are resolved in [uv.lock](../../uv.lock).
+
+| Tool | Locked version | Purpose |
+| --- | --- | --- |
+| Pytest | 9.2.0 | Examples, parametrization and independent oracle checks |
+| Hypothesis | 6.179.0 | Reproducible generated cases and shrinking |
+| coverage.py | 7.18.1 | Line and branch measurement |
+| Ruff | 0.17.8 | Lint and format checks |
+| mypy | 2.5.0 | Strict static typing |
+
+Python 3.13 was already available and supported the full tool set. Keep one minor series for local and hosted checks. Use locked installs for normal development. Review changes to the tool constraints and regenerated lock together when upgrading.
+
+## Constraints and limits of the Phase 0A inspection
 
 - The inspection installed no packages, created no virtual environments and started no services. The Azure CLI version check used a temporary configuration directory to avoid writing to the normal profile.
 - Client versions do not verify a running database, Docker engine, Kubernetes cluster or Azure subscription. No service readiness or performance tests were run.
