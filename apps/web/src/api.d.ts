@@ -378,10 +378,157 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ops/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_ops_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_api_ops_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/sessions/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_ops_sessions_revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_ops_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/{contest}/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Command */
+        post: operations["command_api_ops__contest__commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/{contest}/jobs/{job}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_ops__contest__jobs__job__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/{contest}/receipts/{receipt}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipt */
+        get: operations["receipt_api_ops__contest__receipts__receipt__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/{contest}/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workspace */
+        get: operations["workspace_api_ops__contest__workspace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Access */
+        Access: {
+            /** Contest */
+            contest: string;
+            /** Title */
+            title: string;
+            /** Authority */
+            authority: string;
+            /** Problems */
+            problems: string[];
+        };
         /** Board */
         Board: {
             /** Total */
@@ -402,6 +549,25 @@ export interface components {
             /** Wrong */
             wrong: number;
         };
+        /** Case */
+        Case: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+            /** Severity */
+            severity: string;
+            /** Problem */
+            problem: string;
+            /** State */
+            state: string;
+            /** Setter */
+            setter: string | null;
+            /** Source */
+            source: string | null;
+        };
         /** Change */
         Change: {
             /** Participant */
@@ -416,7 +582,21 @@ export interface components {
             kind: string;
         };
         /** Complaint */
-        Complaint: {
+        "Complaint-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "complaint";
+            /** Problem */
+            problem: string;
+            /** Attempt */
+            attempt?: string | null;
+            subject: components["schemas"]["Title"];
+            description: components["schemas"]["Text"];
+        };
+        /** Complaint */
+        "Complaint-Output": {
             /** Complaint */
             complaint: string;
             /** Participant */
@@ -462,6 +642,53 @@ export interface components {
             /** Participants */
             participants: number;
         };
+        /** Create */
+        Create: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "create";
+            title: components["schemas"]["Title"];
+            severity: components["schemas"]["Severity"];
+            /** Problem */
+            problem: string;
+        };
+        /** Decide */
+        Decide: {
+            /** Case Id */
+            case_id: string;
+            /** Version */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "approve" | "reject" | "request_evidence";
+            /** Proposal */
+            proposal: string;
+            /** Review */
+            review: string;
+            /** Expected Active */
+            expected_active: string | null;
+            rationale: components["schemas"]["Text"];
+        };
+        /** Edit */
+        Edit: {
+            /** Case Id */
+            case_id: string;
+            /** Version */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "link" | "unlink" | "assign" | "attach" | "transition" | "severity" | "note";
+            /** Value */
+            value: string;
+            /** Rationale */
+            rationale?: string | null;
+        };
         /** Error */
         Error: {
             /** Code */
@@ -471,6 +698,32 @@ export interface components {
             /** Request Id */
             request_id: string;
         };
+        /** Event */
+        Event: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Action */
+            action: string;
+            /** Actor */
+            actor: string;
+            /** Resource */
+            resource: string;
+            /** Case Id */
+            case_id: string | null;
+            before_state: components["schemas"]["Record"] | null;
+            after_state: components["schemas"]["Record"];
+            /** Rationale */
+            rationale: string | null;
+            /** Snapshot */
+            snapshot: string | null;
+            /** Correlation */
+            correlation: string;
+        };
         /** Evidence */
         Evidence: {
             case: components["schemas"]["Incident"];
@@ -479,17 +732,50 @@ export interface components {
             /** Attempts */
             attempts: components["schemas"]["Submission"][];
             /** Complaints */
-            complaints: components["schemas"]["Complaint"][];
+            complaints: components["schemas"]["Complaint-Output"][];
             /** Proposals */
             proposals: components["schemas"]["Proposal"][];
         };
-        /** Health */
-        Health: {
+        /** EvidenceFile */
+        EvidenceFile: {
+            /** Id */
+            id: string;
+            /** Case Id */
+            case_id: string;
+            /** Version */
+            version: number;
+            /** Snapshot */
+            snapshot: string;
+            /** Statement */
+            statement: number;
+            /** Rule */
+            rule: string;
+            /** Attempts */
+            attempts: components["schemas"]["Submission"][];
+            trace: components["schemas"]["Trace"] | null;
+            /** Candidates */
+            candidates: components["schemas"]["Override"][];
+            /** Blocked */
+            blocked: string | null;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Identity */
+        Identity: {
+            /** Login */
+            login: string;
+            /** Csrf */
+            csrf: string;
             /**
-             * Status
-             * @enum {string}
+             * Expires
+             * Format: date-time
              */
-            status: "ok" | "ready";
+            expires: string;
+            /** Access */
+            access: components["schemas"]["Access"][];
         };
         /** Impact */
         Impact: {
@@ -511,6 +797,14 @@ export interface components {
             top_entered: string[];
             /** Top Left */
             top_left: string[];
+        };
+        /** Import */
+        Import: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "import";
         };
         /** Incident */
         Incident: {
@@ -543,6 +837,68 @@ export interface components {
             affected: number;
             /** Trace */
             trace: boolean;
+        };
+        /** Investigate */
+        Investigate: {
+            /** Case Id */
+            case_id: string;
+            /** Version */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "investigate";
+        };
+        /** Job */
+        Job: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** State */
+            state: string;
+            /** Status */
+            status: string;
+            /** Resource */
+            resource: string;
+            /** Case Id */
+            case_id: string | null;
+            /** Attempts */
+            attempts: number;
+            /** Budget */
+            budget: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /**
+             * Scheduled
+             * Format: date-time
+             */
+            scheduled: string;
+            /** Failure */
+            failure: string | null;
+            /** Duration */
+            duration: number | null;
+        };
+        /** Login */
+        Login: {
+            /** Login */
+            login: string;
+            /** Password */
+            password: string;
+        };
+        /** Note */
+        Note: {
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Message */
+            message: string;
         };
         /** Override */
         Override: {
@@ -650,6 +1006,74 @@ export interface components {
             /** Available */
             available: boolean;
         };
+        /** ProposalView */
+        ProposalView: {
+            /** Id */
+            id: string;
+            /** Author */
+            author: string;
+            /** Case Id */
+            case_id: string;
+            /** Evidence */
+            evidence: string;
+            /** Rationale */
+            rationale: string;
+            /** Review */
+            review: string | null;
+            /** State */
+            state: string | null;
+            result: components["schemas"]["Result"] | null;
+            /** Active */
+            active: string | null;
+            /** Decision */
+            decision: string | null;
+            /** Report */
+            report: {
+                [key: string]: number;
+            } | null;
+        };
+        /** Propose */
+        Propose: {
+            /** Case Id */
+            case_id: string;
+            /** Version */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "propose";
+            /** Evidence */
+            evidence: string;
+            /** Statement */
+            statement: number;
+            /** Snapshot */
+            snapshot: string;
+            /** Candidates */
+            candidates: components["schemas"]["Override"][];
+            rationale: components["schemas"]["Text"];
+        };
+        /** Publish */
+        Publish: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "update";
+            message: components["schemas"]["Text"];
+        };
+        /** Receipt */
+        Receipt: {
+            /** Id */
+            id: string;
+            /** Job */
+            job?: string | null;
+            /** Status Url */
+            status_url?: string | null;
+        };
+        Record: {
+            [key: string]: unknown;
+        };
         /** Replacement */
         Replacement: {
             /** Attempt */
@@ -659,12 +1083,37 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** Report */
+        Report: {
+            /** Id */
+            id: string;
+            /** Problem */
+            problem: string;
+            /** Subject */
+            subject: string;
+            /** Description */
+            description: string;
+            /** Attempt */
+            attempt: string | null;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /**
+             * Links
+             * @default []
+             */
+            links: string[];
+            /** Processed */
+            processed?: boolean | null;
+        };
         /** Reports */
         Reports: {
             /** Total */
             total: number;
             /** Items */
-            items: components["schemas"]["Complaint"][];
+            items: components["schemas"]["Complaint-Output"][];
             /** Counts */
             counts: {
                 [key: string]: number;
@@ -681,6 +1130,16 @@ export interface components {
             impact: components["schemas"]["Impact"];
             /** Proposal */
             proposal: string;
+        };
+        /** Retry */
+        Retry: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "retry";
+            /** Job */
+            job: string;
         };
         /** Revision */
         Revision: {
@@ -755,6 +1214,8 @@ export interface components {
              */
             mode: "hypothetical";
         };
+        /** @enum {string} */
+        Severity: "High" | "Medium" | "Low";
         /** SnapshotInfo */
         SnapshotInfo: {
             /** Snapshot */
@@ -770,6 +1231,17 @@ export interface components {
             observed: string;
             /** Source */
             source: string;
+        };
+        /** Source */
+        Source: {
+            /** Incident */
+            incident: string;
+            /** Problem */
+            problem: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
         };
         /** Statement */
         Statement: {
@@ -799,6 +1271,8 @@ export interface components {
             /** Event */
             event: string;
         };
+        Text: string;
+        Title: string;
         /** Trace */
         Trace: {
             /** Bits */
@@ -818,12 +1292,128 @@ export interface components {
             /** Ambiguous */
             ambiguous: boolean;
         };
+        /** Trial */
+        Trial: {
+            /** Case Id */
+            case_id: string;
+            /** Version */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "simulate" | "submit";
+            /** Proposal */
+            proposal: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
         /** Window */
         Window: {
             /** Start */
             start: number;
             /** End */
             end: number;
+        };
+        /** Workspace */
+        Workspace: {
+            /** Login */
+            login: string;
+            /** Authority */
+            authority: string;
+            /** Snapshot */
+            snapshot: string;
+            /** Problems */
+            problems: string[];
+            /** Updates */
+            updates: components["schemas"]["Note"][];
+            /** Inbox */
+            inbox: components["schemas"]["Note"][];
+            /**
+             * Reports
+             * @default []
+             */
+            reports: components["schemas"]["Report"][];
+            /**
+             * Attempts
+             * @default []
+             */
+            attempts: components["schemas"]["Submission"][];
+            /**
+             * Setters
+             * @default {}
+             */
+            setters: {
+                [key: string]: string[];
+            };
+            /**
+             * Sources
+             * @default []
+             */
+            sources: components["schemas"]["Source"][];
+            /**
+             * Cases
+             * @default []
+             */
+            cases: components["schemas"]["Case"][];
+            /**
+             * Transitions
+             * @default {}
+             */
+            transitions: {
+                [key: string]: string[];
+            };
+            /**
+             * Files
+             * @default []
+             */
+            files: components["schemas"]["EvidenceFile"][];
+            /**
+             * Proposals
+             * @default []
+             */
+            proposals: components["schemas"]["ProposalView"][];
+            /**
+             * History
+             * @default []
+             */
+            history: components["schemas"]["Event"][];
+            /**
+             * Jobs
+             * @default []
+             */
+            jobs: components["schemas"]["Job"][];
+            health?: components["schemas"]["apps__api__workspace__Health"] | null;
+        };
+        /** Health */
+        apps__api__schemas__Health: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "ready";
+        };
+        /** Health */
+        apps__api__workspace__Health: {
+            /** Workers */
+            workers: string[];
+            /** Backlog */
+            backlog: number;
+            /** Jobs */
+            jobs: components["schemas"]["Job"][];
+            /** Oldest */
+            oldest: number | null;
         };
     };
     responses: never;
@@ -849,7 +1439,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Health"];
+                    "application/json": components["schemas"]["apps__api__schemas__Health"];
                 };
             };
             /** @description Not Found */
@@ -914,7 +1504,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Health"];
+                    "application/json": components["schemas"]["apps__api__schemas__Health"];
                 };
             };
             /** @description Not Found */
@@ -1737,7 +2327,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Complaint"][];
+                    "application/json": components["schemas"]["Complaint-Output"][];
                 };
             };
             /** @description Not Found */
@@ -2341,6 +2931,244 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    login_api_ops_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Login"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Identity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_api_ops_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Identity"];
+                };
+            };
+        };
+    };
+    logout_api_ops_sessions_revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+        };
+    };
+    logout_api_ops_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+        };
+    };
+    command_api_ops__contest__commands_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Complaint-Input"] | components["schemas"]["Create"] | components["schemas"]["Edit"] | components["schemas"]["Investigate"] | components["schemas"]["Propose"] | components["schemas"]["Trial"] | components["schemas"]["Decide"] | components["schemas"]["Import"] | components["schemas"]["Retry"] | components["schemas"]["Publish"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    status_api_ops__contest__jobs__job__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contest: string;
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receipt_api_ops__contest__receipts__receipt__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contest: string;
+                receipt: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workspace_api_ops__contest__workspace_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Workspace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

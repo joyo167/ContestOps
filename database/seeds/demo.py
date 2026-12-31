@@ -227,9 +227,9 @@ def cases(db: psycopg.Connection, s: Snapshot, old: Snapshot, fixture: dict[str,
             )
 
 
-def seed(db: psycopg.Connection) -> None:
+def sprint() -> dict[str, Any]:
     fixture = json.loads((ROOT / "fixtures/problem-c.json").read_text())
-    reference = dict(
+    return dict(
         source="synthetic-v1",
         title="Logic Sprint",
         minutes=60,
@@ -237,6 +237,11 @@ def seed(db: psycopg.Connection) -> None:
         problems={p: TITLES[p] for p in "AC"},
         snapshot=fixture["snapshot"],
     )
+
+
+def seed(db: psycopg.Connection) -> None:
+    fixture = json.loads((ROOT / "fixtures/problem-c.json").read_text())
+    reference = sprint()
     for data in [reference, regional()]:
         old = ingest(db, {**data, "snapshot": {**data["snapshot"], "epoch": 0}})
         current = ingest(db, data)
