@@ -16,7 +16,7 @@ def overview(repo: Repository, meta: m.Contest) -> m.Overview:
     return m.Overview(
         contest=meta,
         problems=problems,
-        incidents=repo.incidents(meta.contest),
+        incidents=repo.incidents(meta),
         activity=repo.activity(meta),
         complaints=len(repo.reports(meta.contest)),
         submissions=attempts,
@@ -27,7 +27,7 @@ def overview(repo: Repository, meta: m.Contest) -> m.Overview:
 
 def evidence(repo: Repository, meta: m.Contest, key: str) -> m.Evidence:
     c = meta.contest
-    case = first([i for i in repo.incidents(c) if i.incident == key])
+    case = first([i for i in repo.incidents(meta) if i.incident == key])
     capture = repo.capture(c, key)
     trace = None
     if capture:

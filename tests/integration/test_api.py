@@ -129,3 +129,16 @@ def test_database_failure() -> None:
             res = api.get(path)
             assert res.status_code == 503 and res.json()["code"] == "database_unavailable"
             assert "missing_schema" not in res.text
+
+
+def test_catalog_and_lifecycle(client: TestClient) -> None:
+    assert client.get("/api/v1/ready").json() == {"status": "ready"}
+    assert client.get("/api/v1/health").json() == {"status": "ok"}
+    assert len(client.get("/api/v1/contests").json()) == 6
+    assert client.post(BASE + "/standings").status_code == 405
+    assert client.get(BASE + "/standings?limit=101").status_code == 422
+    assert client.get(BASE + "/submissions?offset=99").json() == {"items": [], "total": 7}
+    assert (
+        "access-control-allow-origin"
+        not in client.get(BASE, headers={"Origin": "https://example.com"}).headers
+    )

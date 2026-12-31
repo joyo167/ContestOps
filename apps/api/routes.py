@@ -109,7 +109,7 @@ def incidents(
 ) -> m.Page[m.Incident]:
     rows = [
         i
-        for i in repo.incidents(meta.contest)
+        for i in repo.incidents(meta)
         if (not severity or i.severity == severity)
         and (not status or i.status == status)
         and (not problem or i.problem == problem)

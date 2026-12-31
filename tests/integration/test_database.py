@@ -21,8 +21,10 @@ def test_changed_migration_and_rollback(repo: Repository, tmp_path: Path) -> Non
         with pytest.raises(ValueError, match="modified"):
             migrate(db, tmp_path)
         first.write_bytes((SQL / first.name).read_bytes())
-        (tmp_path / "002_failure.sql").write_text("CREATE TABLE partial(i int); SELECT 1/0")
-        with pytest.raises(RuntimeError, match="002_failure"):
+        second = tmp_path / "002_bind_evidence.sql"
+        second.write_bytes((SQL / second.name).read_bytes())
+        (tmp_path / "003_failure.sql").write_text("CREATE TABLE partial(i int); SELECT 1/0")
+        with pytest.raises(RuntimeError, match="003_failure"):
             migrate(db, tmp_path)
         assert db.execute("SELECT to_regclass('partial')").fetchone() == (None,)
         assert migrate(db) == []
@@ -118,3 +120,20 @@ def test_sql_parity(repo: Repository, contest: str) -> None:
             assert len(repo.submissions(meta)) == 7
             assert board.entries[0].participant == "Ben"
             assert trial[0].participant == "Ada" and trial[0].penalty == 30
+
+
+def test_candidate_and_result_binding(repo: Repository) -> None:
+    meta = repo.contest("synthetic-1")
+    with repo.pool.connection() as db:
+        for version, attempt in [("correction-1", "s4"), ("partial", "s1")]:
+            with pytest.raises(psycopg.errors.CheckViolation):
+                db.execute(
+                    "INSERT INTO candidates VALUES ('synthetic-1',%s,90,%s,%s,1,'AC')",
+                    (version, meta.snapshot, attempt),
+                )
+        with pytest.raises(psycopg.errors.CheckViolation):
+            db.execute("""INSERT INTO runs(contest,proposal,engine,result)
+            SELECT contest,'partial',engine,result FROM runs WHERE contest='synthetic-1' AND proposal='correction-1'""")
+        with pytest.raises(psycopg.errors.ForeignKeyViolation):
+            db.execute("""INSERT INTO runs(contest,proposal,engine,result)
+            VALUES ('synthetic-1','partial','test','{"snapshot":"other","proposal":"partial"}')""")

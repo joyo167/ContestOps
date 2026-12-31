@@ -38,6 +38,10 @@ def normalize(data: object) -> tuple[Export, Snapshot]:
         and all(0 < len(t) <= 100 for t in batch.problems.values()),
         "invalid_catalog",
     )
+    require(
+        all(v.strip() and v.isprintable() for v in (batch.title, *batch.problems.values())),
+        "invalid_catalog",
+    )
     ids = [contest.id, *contest.problems, *contest.participants, *snap.attempts]
     require(all(re.fullmatch(r"[\w-]{1,64}", x) for x in ids), "unsupported_id")
     require(snap.epoch < 2**31, "invalid_epoch")

@@ -37,7 +37,7 @@ INCIDENTS = """SELECT i.*,s.rule,s.ambiguous,t.incident IS NOT NULL AS trace,
  FROM incidents i JOIN statements s USING(contest,problem,version)
  LEFT JOIN traces t USING(contest,incident)
  LEFT JOIN (SELECT contest,incident,count(*) n FROM links GROUP BY contest,incident) l USING(contest,incident)
- LEFT JOIN (SELECT contest,problem,count(*) n FROM attempts GROUP BY contest,problem) a USING(contest,problem)
+ LEFT JOIN (SELECT contest,problem,count(*) n FROM members JOIN attempts USING(contest,attempt) WHERE contest=%s AND snapshot=%s GROUP BY contest,problem) a USING(contest,problem)
  WHERE i.contest=%s ORDER BY updated DESC,incident"""
 REPORTS = """SELECT c.*, ARRAY(SELECT incident FROM links l WHERE (l.contest,l.complaint)=(c.contest,c.complaint) ORDER BY incident) AS incidents
  FROM complaints c WHERE contest=%s ORDER BY reported DESC,complaint"""
@@ -102,8 +102,11 @@ class Repository:
             for i in range(12)
         ]
 
-    def incidents(self, c: str) -> list[m.Incident]:
-        return [m.Incident(**r) for r in self.rows(INCIDENTS, c)]
+    def incidents(self, meta: m.Contest) -> list[m.Incident]:
+        return [
+            m.Incident(**r)
+            for r in self.rows(INCIDENTS, meta.contest, meta.snapshot, meta.contest)
+        ]
 
     def reports(self, c: str) -> list[m.Complaint]:
         return [m.Complaint(**r) for r in self.rows(REPORTS, c)]
@@ -177,6 +180,7 @@ class Repository:
             )
         )
         result = m.Result.model_validate(r["result"])
+        require(result.proposal == version, "run_conflict")
         require(result.snapshot == meta.snapshot, "stale_snapshot")
         return result
 
