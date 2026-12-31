@@ -73,5 +73,5 @@ jobs:
           make web-test
       - name: Exercise isolated browser journeys
         run: |
-          apps/web/node_modules/.bin/playwright install --with-deps chromium
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright" apps/web/node_modules/.bin/playwright install --with-deps chromium firefox webkit
           make browser

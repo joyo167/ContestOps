@@ -27,10 +27,18 @@ test("choose contest, filter incidents and inspect evidence after refresh", asyn
   await expect(page.getByText(/Revision 1 · event-4/)).toBeVisible();
   await page.getByRole("button", { name: "Snapshot details" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Close details" }),
+  ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: /Snapshot details/ }),
+  ).toBeFocused();
   await page.goBack();
   await expect(page.getByRole("searchbox")).toHaveValue("overlap");
+  await page.goForward();
+  await expect(page.getByText("Timing diagram")).toBeVisible();
 });
 test("complaints, manual link, original and trial ranks", async ({ page }) => {
   await page.goto("/synthetic-1/complaints");
@@ -99,7 +107,7 @@ test("last reliable observation remains visible on failure and retry", async ({
     page.getByRole("heading", { name: "Logic Sprint" }),
   ).toBeVisible();
   await page.unroute("**/synthetic-1/overview");
-  await page.getByText("Retry").click();
+  await page.getByRole("button", { name: "Retry" }).click();
   await expect(page.getByText(/Connection lost/)).toHaveCount(0);
 });
 test("unavailable evidence can be retried, responsive pages fit", async ({
@@ -109,7 +117,7 @@ test("unavailable evidence can be retried, responsive pages fit", async ({
   await page.goto(detail);
   await expect(page.getByText("Unable to load data")).toBeVisible();
   await page.unroute("**/inc-001/evidence");
-  await page.getByText("Retry").click();
+  await page.getByRole("button", { name: "Retry" }).click();
   await expect(page.getByText("Timing diagram")).toBeVisible();
   for (const [width, height] of [
     [390, 844],
@@ -123,4 +131,66 @@ test("unavailable evidence can be retried, responsive pages fit", async ({
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
   }
+});
+
+test("never substitutes an unknown proposal or keeps results across contexts", async ({
+  page,
+}) => {
+  await page.goto("/synthetic-1/simulator?incident=inc-001&proposal=unknown");
+  await expect(page.getByText(/Proposal unavailable/)).toBeVisible();
+  await expect(page.getByText("Run simulation")).toHaveCount(0);
+  await page.getByText("Show available proposals").click();
+  await page.getByText("Run simulation").click();
+  await expect(page.getByText("Private trial impact")).toBeVisible();
+  await page.getByLabel("Incident", { exact: true }).selectOption("inc-003");
+  await expect(page.getByText(/Blocked · ambiguous/)).toBeVisible();
+  await expect(page.getByText("Private trial impact")).toHaveCount(0);
+  await page.getByLabel("Contest", { exact: true }).selectOption("regional");
+  await expect(
+    page.getByRole("heading", { name: "Circuit Regional" }),
+  ).toBeVisible();
+  await page.getByRole("navigation").getByText("Simulator").click();
+  await expect(page.getByText("Run simulation")).toBeVisible();
+  await expect(page.getByText("Private trial impact")).toHaveCount(0);
+});
+
+test("rejects a mismatched evidence response and recovers on retry", async ({
+  page,
+}) => {
+  await page.route(
+    "**/inc-001/evidence",
+    async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      data.snapshot.snapshot = "0".repeat(64);
+      await route.fulfill({ response, json: data });
+    },
+    { times: 1 },
+  );
+  await page.goto(detail);
+  await expect(page.getByText(/Snapshot changed/)).toBeVisible();
+  await expect(page.getByText("Open simulator")).toHaveCount(0);
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByText("Timing diagram")).toBeVisible();
+});
+test("a late preview never replaces a new selection", async ({ page }) => {
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/inc-001/simulations", async (route) => {
+    const response = await route.fetch();
+    await wait;
+    await route.fulfill({ response });
+  });
+  await page.goto("/synthetic-1/simulator");
+  const request = page.waitForRequest("**/inc-001/simulations");
+  await page.getByText("Run simulation").click();
+  await request;
+  await page.getByLabel("Proposal", { exact: true }).selectOption("partial");
+  const response = page.waitForResponse("**/inc-001/simulations");
+  release();
+  await response;
+  await expect(page.getByText(/Blocked · missing candidate/)).toBeVisible();
+  await expect(page.getByText("Private trial impact")).toHaveCount(0);
 });

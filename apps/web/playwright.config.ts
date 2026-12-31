@@ -2,10 +2,14 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",
   workers: 1,
+  projects: (["chromium", "firefox", "webkit"] as const).map((browserName) => ({
+    name: browserName,
+    use: { browserName },
+  })),
   timeout: 25000,
   use: {
     baseURL: "http://127.0.0.1:5174",
-    channel: process.env.CI ? undefined : "chrome",
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
     viewport: { width: 1280, height: 800 },
   },

@@ -1,9 +1,12 @@
+export PLAYWRIGHT_BROWSERS_PATH := $(CURDIR)/.cache/playwright
 PY = .venv/bin/python
 WEB = npm --prefix apps/web
-.PHONY: install db migrate status seed test-db test web-test contracts api web dev stop browser
+.PHONY: install browsers db migrate status seed test-db test web-test contracts api web dev stop browser
 install:
 	uv sync --locked
 	$(WEB) ci
+browsers:
+	apps/web/node_modules/.bin/playwright install chromium firefox webkit
 db:
 	sh scripts/postgres.sh start
 migrate:
