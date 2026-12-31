@@ -21,6 +21,16 @@ async function read<T>(
     throw new Error(error?.message || "No response from the local API.");
   return data;
 }
+function pinned<T extends { snapshot: string | Models["SnapshotInfo"] }>(
+  data: T,
+  expected: string,
+): T {
+  const actual =
+    typeof data.snapshot === "string" ? data.snapshot : data.snapshot.snapshot;
+  if (actual !== expected)
+    throw new Error("Snapshot changed. Refresh the contest and retry.");
+  return data;
+}
 const base = "/api/v1/contests/{contest}";
 const detail = "/api/v1/contests/{contest}/incidents/{incident}";
 export const catalog = () => read(client.GET("/api/v1/contests"));
@@ -41,15 +51,16 @@ function useSnapshot() {
   return useOutletContext<Models["Overview"]>().contest.snapshot;
 }
 export function useCase(contest: string, incident: string) {
+  const expected = useSnapshot();
   return useQuery({
-    queryKey: ["case", contest, incident, useSnapshot()],
+    queryKey: ["case", contest, incident, expected],
     enabled: !!incident,
     queryFn: () =>
       read<Models["Evidence"]>(
         client.GET(`${detail}/evidence`, {
           params: { path: { contest, incident } },
         }),
-      ),
+      ).then((data) => pinned(data, expected)),
   });
 }
 export function run(
@@ -63,18 +74,19 @@ export function run(
       params: { path: { contest, incident } },
       body: { proposal, snapshot, mode: "private" },
     }),
-  );
+  ).then((data) => pinned(data, snapshot));
 }
 export function useTrial(contest: string, proposal: string) {
+  const expected = useSnapshot();
   return useQuery({
-    queryKey: ["trial", contest, proposal, useSnapshot()],
+    queryKey: ["trial", contest, proposal, expected],
     enabled: !!proposal,
     queryFn: () =>
       read(
         client.GET(`${base}/simulations/{proposal}`, {
           params: { path: { contest, proposal } },
         }),
-      ),
+      ).then((data) => pinned(data, expected)),
   });
 }
 export function useBoard(
@@ -83,8 +95,9 @@ export function useBoard(
   q: string,
   offset: number,
 ) {
+  const expected = useSnapshot();
   return useQuery({
-    queryKey: ["board", contest, proposal, q, offset, useSnapshot()],
+    queryKey: ["board", contest, proposal, q, offset, expected],
     queryFn: () =>
       read(
         client.GET(`${base}/standings`, {
@@ -93,7 +106,7 @@ export function useBoard(
             query: { proposal: proposal || undefined, q, offset, limit: 15 },
           },
         }),
-      ),
+      ).then((data) => pinned(data, expected)),
   });
 }
 export function useReports(

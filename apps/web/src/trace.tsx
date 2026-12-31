@@ -22,7 +22,7 @@ export function Timing({ trace: t }: { trace: Models["Trace"] }) {
       <div className="wave">
         <svg
           viewBox="0 0 640 303"
-          role="img"
+          role="group"
           aria-label={
             "Timing diagram. First divergence at clock " + t.first_divergence
           }
@@ -137,7 +137,10 @@ export function Timing({ trace: t }: { trace: Models["Trace"] }) {
               onMouseEnter={() => set(i)}
               onClick={() => set(i)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") set(i);
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  set(i);
+                }
               }}
             />
           ))}

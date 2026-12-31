@@ -59,7 +59,12 @@ function Attempts({
           {batch.label} · <span className="mono nowrap">{batch.proposal}</span>
         </p>
       )}
-      <div className="scroll">
+      <div
+        className="scroll"
+        role="region"
+        aria-label="Affected submissions"
+        tabIndex={0}
+      >
         <table>
           <thead>
             <tr>
@@ -147,7 +152,12 @@ function Impact({ result }: { result: Models["Result"] }) {
         Top 100 in {i.top_entered.join(", ") || "—"} / out{" "}
         {i.top_left.join(", ") || "—"}
       </p>
-      <div className="scroll">
+      <div
+        className="scroll"
+        role="region"
+        aria-label="Score changes"
+        tabIndex={0}
+      >
         <table>
           <thead>
             <tr>
@@ -395,9 +405,9 @@ export function Simulator() {
   const id = get("incident") || incidents[0]?.incident || "";
   const query = useCase(contest.contest, id);
   const ev = query.data;
-  const batch =
-    ev?.proposals.find((p) => p.proposal === get("proposal")) ||
-    ev?.proposals[0];
+  const batch = get("proposal")
+    ? ev?.proposals.find((p) => p.proposal === get("proposal"))
+    : ev?.proposals[0];
   return (
     <>
       <Head label="Private workspace" title="Rejudge simulator" />
@@ -435,10 +445,25 @@ export function Simulator() {
             <State query={query} />
           ) : batch ? (
             <div className="stack">
-              <Runner key={id + batch.proposal} ev={ev} batch={batch} />
+              <Runner
+                key={JSON.stringify([id, batch.proposal, ev.snapshot.snapshot])}
+                ev={ev}
+                batch={batch}
+              />
             </div>
           ) : (
-            <Empty>Evidence missing. No proposal available.</Empty>
+            <Empty>
+              {get("proposal") ? (
+                <>
+                  Proposal unavailable for this incident.{" "}
+                  <button onClick={() => update("proposal", "")}>
+                    Show available proposals
+                  </button>
+                </>
+              ) : (
+                "Evidence missing. No proposal available."
+              )}
+            </Empty>
           )}
         </>
       )}
@@ -497,7 +522,12 @@ export function Standings() {
       ) : (
         <>
           <section className="board">
-            <div className="scroll">
+            <div
+              className="scroll"
+              role="region"
+              aria-label="Standings"
+              tabIndex={0}
+            >
               <table>
                 <thead>
                   <tr>

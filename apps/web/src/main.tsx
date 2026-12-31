@@ -82,6 +82,7 @@ function Workspace() {
   const { contest = "" } = useParams();
   const menu = useRef<HTMLButtonElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const snapshotTrigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const nav = useNavigate();
   const { pathname } = useLocation();
@@ -160,6 +161,8 @@ function Workspace() {
           <button
             className="icon collapse"
             title="Toggle sidebar"
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             onClick={() => setCollapsed(!collapsed)}
           >
             {collapsed ? <PanelLeft /> : <ArrowLeftToLine />}
@@ -194,11 +197,13 @@ function Workspace() {
           </div>
           <button
             disabled={!meta}
-            aria-label="Snapshot details"
+            aria-haspopup="dialog"
+            ref={snapshotTrigger}
             onClick={() => dialog.current?.showModal()}
             className={"fresh " + (overview.error ? "stale" : "")}
             title={meta?.observed}
           >
+            <span className="sr-only">Snapshot details </span>
             <i />
             {overview.error ? "Stale" : "Frozen"}{" "}
             {meta && (
@@ -208,7 +213,11 @@ function Workspace() {
             )}
           </button>
         </header>
-        <dialog ref={dialog} aria-label="Snapshot details">
+        <dialog
+          onClose={() => snapshotTrigger.current?.focus()}
+          ref={dialog}
+          aria-label="Snapshot details"
+        >
           <div className="sectionTitle">
             <h2>Frozen observation</h2>
             <button

@@ -39,6 +39,7 @@ function Activity() {
         {activity.map((b, i) => (
           <div
             className="bar"
+            role="img"
             tabIndex={0}
             key={i}
             aria-label={

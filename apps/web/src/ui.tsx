@@ -20,6 +20,7 @@ export function useFilters() {
     get: (k: string) => params.get(k) || "",
     update: (k: string, v: string) => {
       const next = new URLSearchParams(params);
+      if (k === "incident") next.delete("proposal");
       if (k !== "offset") next.delete("offset");
       if (v) next.set(k, v);
       else next.delete(k);
@@ -105,6 +106,14 @@ export function Filters({ children }: { children?: ReactNode }) {
 export function Pager({ total, size }: { total: number; size: number }) {
   const { offset, update } = useFilters();
   if (total <= size && !offset) return null;
+  if (offset >= total && offset > 0)
+    return (
+      <div className="pager">
+        <button onClick={() => update("offset", "")}>
+          Return to first page
+        </button>
+      </div>
+    );
   return (
     <div className="pager">
       <button
