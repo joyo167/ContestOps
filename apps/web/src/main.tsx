@@ -85,7 +85,7 @@ function Workspace() {
   const snapshotTrigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const nav = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const section = pathname.split("/")[2];
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -183,7 +183,16 @@ function Workspace() {
           <select
             aria-label="Contest"
             value={contest}
-            onChange={(e) => nav("/" + e.target.value + "/overview")}
+            onChange={(e) =>
+              nav(
+                "/" +
+                  e.target.value +
+                  (section === "simulator" &&
+                  new URLSearchParams(search).get("mode") === "custom"
+                    ? "/simulator?mode=custom"
+                    : "/overview"),
+              )
+            }
           >
             {list.data?.map((c) => (
               <option key={c.contest} value={c.contest}>

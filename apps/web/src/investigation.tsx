@@ -8,6 +8,9 @@ import {
   ScanLine,
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Impact, type Feedback } from "./impact";
+import { Scenario } from "./scenario";
+import "./simulator.css";
 import { Timing } from "./trace";
 import {
   useCase,
@@ -130,79 +133,6 @@ function Attempts({
   );
 }
 const signed = (v: number) => (v > 0 ? "+" + v : String(v));
-function Impact({ result }: { result: Models["Result"] }) {
-  const { impact: i, changes } = result;
-  const [all, show] = useState(false);
-  return (
-    <section>
-      <div className="sectionTitle">
-        <h2>Private trial impact</h2>
-        <span className="danger mono">HYPOTHETICAL</span>
-      </div>
-      <p>
-        {i.changed_verdicts.length} verdicts changed · {i.changed_scores} score
-        changes · {i.changed_ranks} rank movements
-      </p>
-      <p>
-        {i.direct.length} direct · {i.indirect.length} indirect · Entrants{" "}
-        {i.entrants.join(", ") || "—"} · Departures{" "}
-        {i.departures.join(", ") || "—"}
-      </p>
-      <p>
-        Top 100 in {i.top_entered.join(", ") || "—"} / out{" "}
-        {i.top_left.join(", ") || "—"}
-      </p>
-      <div
-        className="scroll"
-        role="region"
-        aria-label="Score changes"
-        tabIndex={0}
-      >
-        <table>
-          <thead>
-            <tr>
-              <th>Participant</th>
-              <th>Original</th>
-              <th>Trial</th>
-              <th>Move</th>
-              <th>Δ min</th>
-              <th>Effect</th>
-            </tr>
-          </thead>
-          <tbody>
-            {changes.slice(0, all ? undefined : 10).map((d) => (
-              <tr key={d.participant}>
-                <td>{d.participant}</td>
-                {[d.original, d.trial].map((r, k) => (
-                  <td key={k}>
-                    {r
-                      ? "#" + r.rank + " · " + r.solved + " / " + r.penalty
-                      : "Absent"}
-                  </td>
-                ))}
-                <td>
-                  {d.movement === null
-                    ? d.original
-                      ? "Left"
-                      : "New"
-                    : signed(d.movement)}
-                </td>
-                <td>{signed(d.penalty_change)}</td>
-                <td>{d.kind}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <small>Rank · solved / penalty minutes</small>
-      {changes.length > 10 && (
-        <button onClick={() => show(!all)}>
-          {all ? "Show less" : "Compare all " + changes.length}
-        </button>
-      )}
-    </section>
-  );
-}
 function Saved({ batch }: { batch: Models["Proposal"] }) {
   const { contest } = useData();
   const trial = useTrial(contest.contest, batch.proposal);
@@ -336,15 +266,33 @@ function Runner({
 }) {
   const { contest } = useData();
   const cache = useQueryClient();
+  const [completed, finish] = useState<{
+    result: Models["Result"];
+    feedback: Feedback;
+  }>();
   const result = useMutation({
-    mutationFn: () =>
-      run(
+    mutationFn: async () => {
+      const start = performance.now();
+      const data = await run(
         contest.contest,
         ev.case.incident,
         batch.proposal,
         ev.snapshot.snapshot,
-      ),
-    onSuccess: (data) => {
+      );
+      return {
+        result: data,
+        feedback: {
+          ms: performance.now() - start,
+          roundTrip: true,
+          from: "Original",
+          to: batch.label,
+          identical: batch.available,
+        },
+      };
+    },
+    onSuccess: (value) => {
+      finish(value);
+      const data = value.result;
       cache.setQueryData(
         ["trial", contest.contest, batch.proposal, ev.snapshot.snapshot],
         data,
@@ -394,7 +342,7 @@ function Runner({
           </p>
         )}
       </section>
-      {result.data && <Impact result={result.data} />}
+      {completed && !result.error && <Impact {...completed} />}
       <Attempts ev={ev} batch={batch} />
     </>
   );
@@ -402,6 +350,7 @@ function Runner({
 export function Simulator() {
   const { contest, incidents } = useData();
   const { get, update } = useFilters();
+  const custom = get("mode") === "custom";
   const id = get("incident") || incidents[0]?.incident || "";
   const query = useCase(contest.contest, id);
   const ev = query.data;
@@ -410,24 +359,59 @@ export function Simulator() {
     : ev?.proposals[0];
   return (
     <>
-      <Head label="Private workspace" title="Rejudge simulator" />
+      <Head label="Private workspace" title="Rejudge simulator">
+        {id && (
+          <div className="modes" role="group" aria-label="Simulation mode">
+            <button aria-pressed={!custom} onClick={() => update("mode", "")}>
+              Predefined proposals
+            </button>
+            <button
+              aria-pressed={custom}
+              onClick={() => update("mode", "custom")}
+            >
+              Custom Scenario
+            </button>
+          </div>
+        )}
+      </Head>
       {!id ? (
         <Empty>No incidents to simulate</Empty>
       ) : (
         <>
           <div className="filters">
+            {custom && (
+              <select
+                aria-label="Problem"
+                value={ev?.case.problem || ""}
+                onChange={(e) =>
+                  update(
+                    "incident",
+                    incidents.find((i) => i.problem === e.target.value)
+                      ?.incident || "",
+                  )
+                }
+              >
+                {[...new Set(incidents.map((i) => i.problem))].map((p) => (
+                  <option key={p} value={p}>
+                    Problem {p}
+                  </option>
+                ))}
+              </select>
+            )}
             <select
               aria-label="Incident"
               value={id}
               onChange={(e) => update("incident", e.target.value)}
             >
-              {incidents.map((i) => (
-                <option key={i.incident} value={i.incident}>
-                  {i.title}
-                </option>
-              ))}
+              {incidents
+                .filter((i) => !custom || !ev || i.problem === ev.case.problem)
+                .map((i) => (
+                  <option key={i.incident} value={i.incident}>
+                    {i.title}
+                  </option>
+                ))}
             </select>
-            {batch && (
+            {!custom && batch && (
               <select
                 aria-label="Proposal"
                 value={batch.proposal}
@@ -443,6 +427,12 @@ export function Simulator() {
           </div>
           {!ev ? (
             <State query={query} />
+          ) : custom ? (
+            <Scenario
+              key={JSON.stringify([id, ev.snapshot.snapshot])}
+              ev={ev}
+              contest={contest.contest}
+            />
           ) : batch ? (
             <div className="stack">
               <Runner

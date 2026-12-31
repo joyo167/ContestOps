@@ -76,6 +76,16 @@ export function run(
     }),
   ).then((data) => pinned(data, snapshot));
 }
+export function runScenario(body: Models["ScenarioRequest"]) {
+  const { contest, incident, snapshot } = body;
+  return read(
+    client.POST(`${detail}/scenarios`, {
+      params: { path: { contest, incident } },
+      body,
+    }),
+  ).then((data) => pinned(data, snapshot));
+}
+
 export function useTrial(contest: string, proposal: string) {
   const expected = useSnapshot();
   return useQuery({
