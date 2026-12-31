@@ -195,11 +195,43 @@ class Impact(BaseModel):
     top_left: list[str]
 
 
-class Result(BaseModel):
+class Comparison(BaseModel):
     snapshot: str
-    proposal: str
     changes: list[Change]
     impact: Impact
+
+
+class Result(Comparison):
+    proposal: str
+
+
+class Override(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    attempt: str
+    revision: int = Field(ge=1)
+    event: str
+    verdict: Literal["AC", "WA"]
+
+
+class ScenarioInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    snapshot: str = Field(pattern="^[0-9a-f]{64}$")
+    contest: str
+    incident: str
+    problem: str
+    overrides: list[Override]
+
+
+class ScenarioRequest(ScenarioInput):
+    reference: ScenarioInput | None = None
+
+
+class ScenarioResult(Comparison):
+    scenario: str
+    reference: str | None
+    covered: int
+    calculation_ms: float
+    mode: Literal["hypothetical"] = "hypothetical"
 
 
 class Preview(BaseModel):

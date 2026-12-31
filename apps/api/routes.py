@@ -179,6 +179,13 @@ def preview(repo: Repo, meta: Meta, incident: str, request: m.Preview) -> m.Resu
     return service.preview(repo, meta, incident, request)
 
 
+@router.post(case + "/scenarios")
+def scenario(
+    repo: Repo, meta: Meta, incident: str, request: m.ScenarioRequest
+) -> m.ScenarioResult:
+    return service.scenario(repo, meta, incident, request)
+
+
 @router.get(base + "/simulations/{proposal}")
 def result(repo: Repo, meta: Meta, proposal: str) -> m.Result:
     return repo.result(meta, proposal)

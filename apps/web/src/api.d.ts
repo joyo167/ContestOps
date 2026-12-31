@@ -293,6 +293,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contests/{contest}/incidents/{incident}/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scenario */
+        post: operations["scenario_api_v1_contests__contest__incidents__incident__scenarios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contests/{contest}/simulations/{proposal}": {
         parameters: {
             query?: never;
@@ -527,6 +544,20 @@ export interface components {
             /** Trace */
             trace: boolean;
         };
+        /** Override */
+        Override: {
+            /** Attempt */
+            attempt: string;
+            /** Revision */
+            revision: number;
+            /** Event */
+            event: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "AC" | "WA";
+        };
         /** Overview */
         Overview: {
             contest: components["schemas"]["Contest"];
@@ -645,11 +676,11 @@ export interface components {
         Result: {
             /** Snapshot */
             snapshot: string;
-            /** Proposal */
-            proposal: string;
             /** Changes */
             changes: components["schemas"]["Change"][];
             impact: components["schemas"]["Impact"];
+            /** Proposal */
+            proposal: string;
         };
         /** Revision */
         Revision: {
@@ -674,6 +705,55 @@ export interface components {
             penalty: number;
             /** Pairs */
             pairs: components["schemas"]["Pair"][];
+        };
+        /** ScenarioInput */
+        ScenarioInput: {
+            /** Snapshot */
+            snapshot: string;
+            /** Contest */
+            contest: string;
+            /** Incident */
+            incident: string;
+            /** Problem */
+            problem: string;
+            /** Overrides */
+            overrides: components["schemas"]["Override"][];
+        };
+        /** ScenarioRequest */
+        ScenarioRequest: {
+            /** Snapshot */
+            snapshot: string;
+            /** Contest */
+            contest: string;
+            /** Incident */
+            incident: string;
+            /** Problem */
+            problem: string;
+            /** Overrides */
+            overrides: components["schemas"]["Override"][];
+            reference?: components["schemas"]["ScenarioInput"] | null;
+        };
+        /** ScenarioResult */
+        ScenarioResult: {
+            /** Snapshot */
+            snapshot: string;
+            /** Changes */
+            changes: components["schemas"]["Change"][];
+            impact: components["schemas"]["Impact"];
+            /** Scenario */
+            scenario: string;
+            /** Reference */
+            reference: string | null;
+            /** Covered */
+            covered: number;
+            /** Calculation Ms */
+            calculation_ms: number;
+            /**
+             * Mode
+             * @default hypothetical
+             * @constant
+             */
+            mode: "hypothetical";
         };
         /** SnapshotInfo */
         SnapshotInfo: {
@@ -1866,6 +1946,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Result"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    scenario_api_v1_contests__contest__incidents__incident__scenarios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident: string;
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResult"];
                 };
             };
             /** @description Not Found */

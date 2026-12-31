@@ -1,9 +1,21 @@
+import json
 from collections import Counter, defaultdict
+from hashlib import sha256
+from time import perf_counter
+from typing import TypedDict
 
 from packages.domain import traces
 from packages.domain.models import Verdict, require
 from packages.domain.scoring import Board, score
-from packages.domain.simulation import Candidate, Correction, simulate
+from packages.domain.simulation import (
+    Candidate,
+    Correction,
+    Impact,
+    Simulation,
+    compare_boards,
+    simulate,
+)
+from packages.domain.snapshot import Snapshot
 
 from . import schemas as m
 from .repository import Fault, Repository, first
@@ -132,8 +144,22 @@ def preview(repo: Repository, meta: m.Contest, key: str, request: m.Preview) -> 
         require(ref.revision == r.revision, "wrong_revision")
         candidates.append(Candidate(scope, ref, Verdict(r.verdict)))
     run = simulate(snap, scope, candidates)
-    before, after = project(run.original), project(run.trial)
-    i = run.impact
+    result = m.Result(
+        snapshot=snap.id,
+        proposal=batch.proposal,
+        **comparison(run.original, run.trial, run.impact),
+    )
+    repo.save(meta.contest, result)
+    return result
+
+
+class Projection(TypedDict):
+    changes: list[m.Change]
+    impact: m.Impact
+
+
+def comparison(original: Board, trial: Board, i: Impact) -> Projection:
+    before, after = project(original), project(trial)
     changes = [
         m.Change(
             participant=d.participant,
@@ -160,6 +186,77 @@ def preview(repo: Repository, meta: m.Contest, key: str, request: m.Preview) -> 
         top_entered=sorted(i.top_entered),
         top_left=sorted(i.top_left),
     )
-    result = m.Result(snapshot=snap.id, proposal=batch.proposal, changes=changes, impact=impact)
-    repo.save(meta.contest, result)
+    return {"changes": changes, "impact": impact}
+
+
+def hypothetical(snap: Snapshot, case: m.Incident, data: m.ScenarioInput) -> Simulation:
+    require(data.snapshot == snap.id, "stale_snapshot")
+    require(data.contest == snap.contest.id, "foreign_contest")
+    require(data.incident == case.incident and data.problem == case.problem, "outside_scope")
+    edits: dict[str, Verdict] = {}
+    for edit in data.overrides:
+        sid = edit.attempt
+        require(sid not in edits, "duplicate_override")
+        require(
+            sid in snap.attempts and snap.attempts[sid].problem == case.problem, "outside_scope"
+        )
+        ref = snap.selected[sid].ref
+        require((edit.revision, edit.event) == (ref.revision, ref.source), "wrong_revision")
+        edits[sid] = Verdict(edit.verdict)
+
+    # The snapshot fingerprint pins all source references. Request order and names are cosmetic.
+    inputs = [
+        snap.contest.id,
+        snap.id,
+        case.incident,
+        case.problem,
+        sorted((sid, verdict.value) for sid, verdict in edits.items()),
+    ]
+    version = "custom-" + sha256(json.dumps(inputs, separators=(",", ":")).encode()).hexdigest()
+    scope = Correction(snap.contest.id, case.problem, snap.id, version)
+    affected = scope.affected(snap)
+    require(bool(affected) and len(affected) == case.affected, "missing_baseline")
+    # Only this transient path may fill unedited candidates from the selected evidence.
+    candidates = [
+        Candidate(scope, snap.selected[sid].ref, edits.get(sid, snap.selected[sid].verdict))
+        for sid in sorted(affected)
+    ]
+    return simulate(snap, scope, candidates)
+
+
+def scenario(
+    repo: Repository, meta: m.Contest, key: str, request: m.ScenarioRequest
+) -> m.ScenarioResult:
+    require(request.snapshot == meta.snapshot, "stale_snapshot")
+    case = first([i for i in repo.incidents(meta) if i.incident == key])
+    if not case.trace or case.ambiguous:
+        code = "missing_evidence" if not case.trace else "ambiguous_statement"
+        raise Fault(422, code, "An unambiguous statement and trace are required.")
+    snap = repo.freeze(meta)
+    start = perf_counter()
+    target = hypothetical(snap, case, request)
+    original, impact = target.original, target.impact
+    reference = None
+    if request.reference is not None:
+        source = hypothetical(snap, case, request.reference)
+        reference = source.scope.proposal_version
+        original = source.trial
+        previous = {c.original.attempt: c.verdict for c in source.candidates}
+        changed = frozenset(
+            c.original.attempt
+            for c in target.candidates
+            if previous[c.original.attempt] != c.verdict
+        )
+        direct = frozenset(snap.attempts[sid].participant for sid in changed)
+        impact = compare_boards(original, target.trial, changed, direct, 100)
+    duration = (perf_counter() - start) * 1000
+    result = m.ScenarioResult(
+        snapshot=snap.id,
+        scenario=target.scope.proposal_version,
+        reference=reference,
+        calculation_ms=duration,
+        covered=len(target.affected),
+        **comparison(original, target.trial, impact),
+    )
+    require(repo.contest(meta.contest).snapshot == snap.id, "stale_snapshot")
     return result
