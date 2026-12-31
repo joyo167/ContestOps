@@ -52,6 +52,21 @@ For a connection failure check `.cache/postgres/server.log`, binary versions, so
 
 Each investigated contest has two epochs and six proposal versions. Epoch zero is an older freeze of the same evidence for stale checks. The first C statement omits overlap policy. The second requires overlap. Complaint links are manually supplied. The ambiguous incident and missing parity capture remain unresolved. Invalid Phase 1 boundary inputs remain rejection fixtures outside storage.
 
+## Custom scenario checks
+
+From [Logic Sprint](http://127.0.0.1:5173/synthetic-1/simulator?mode=custom) choose Problem C and Overlapping detector. Start each case from the original. These local results use solved problems / penalty minutes, in rank order. All four affected C attempts are included each time.
+
+| Hypothetical edits | First | Second | Third |
+| --- | --- | --- | --- |
+| s4 to AC | Ada 2 / 30 | Ben 2 / 42 | Cam 1 / 15 |
+| s5 to WA | Ada 2 / 70 | Ben 1 / 12 | Cam 1 / 15 |
+| Both | Ada 2 / 30 | Ben 1 / 12 | Cam 1 / 15 |
+| Reset and run | Ben 2 / 42 | Ada 2 / 70 | Cam 1 / 15 |
+
+In Circuit Regional, changing r1197 to WA and r1198 to AC removes Team-159 and admits Team-160. Separately, reset and filter to original WA, select all 99 matches and set AC. The API covered 220 attempts, changed 63 scores, moved 138 retained participants, and reported eight entries and eight exits at the top-100 cutoff. Untouched source data and the two stored trials matched the pre-run database digest.
+
+The [API regressions](../../tests/integration/test_scenarios.py) and [browser journeys](../../apps/web/tests/scenario.spec.ts) verify the four boards and scenario comparisons. Following the custom workspace change, `make test` passed 178 tests, including 60 integration cases. The domain retained full statement and branch coverage. Contract regeneration, frontend lint, four component tests, type checks and the production build passed. The expanded browser suite passed 81 tests. The earlier coverage and timing samples below predate the new route.
+
 ## Verification and limitations
 
 Run `make test-db`, `make test`, `make contracts`, `make web-test`, `make browsers` and `make browser`. The locked Playwright runner uses Chromium, Firefox and WebKit sequentially. CI also installs system dependencies for all three. Tests create random schemas only after checking database and role and remove just those schemas. Browser tests reuse idempotent synthetic test data. Integration checks compare the [SQL oracle](../architecture/phase-2-schema.md) with Phase 1 for both investigated contests, empty and boundary boards, multiple revisions, bytewise ties and indirect movement. The review run passed 159 Pytest tests, two component tests and 66 Playwright cases. Domain coverage was 401/401 statements and 84/84 branches. A separate coverage run recorded API 451/456 statements and 26/28 branches, database Python 207/227 and 61/66, and the offline RTL fixture adapter 67/67 and 6/6. SQL itself is exercised by integration tests and excluded from Python coverage. See the [compatibility matrix](../../integrations/rtl-judge/compatibility.md).

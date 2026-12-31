@@ -15,6 +15,10 @@ make dev
 
 Open http://127.0.0.1:5173/ and select Logic Sprint for the original Problem C case. Use `make stop` in another terminal for a clean shutdown. This unauthenticated demo uses synthetic data only. See [setup and testing](docs/engineering/phase-2.md), [schema](docs/architecture/phase-2-schema.md), [REST API](docs/architecture/phase-2-api.md), [interface](docs/design/console.md) and [synthetic interchange](integrations/rtl-judge/README.md).
 
+## Try a custom scenario
+
+Open [Logic Sprint in Custom Scenario mode](http://127.0.0.1:5173/synthetic-1/simulator?mode=custom). Change Ada’s s4 to AC and run the simulation. Her penalty falls from 70 to 30 minutes. Name and save this scenario, reset the editor, then set Ben’s s5 to WA and select the saved scenario under **Compare with**. The server recomputes both boards from the frozen evidence. [Named scenarios](docs/design/console.md#custom-scenarios) last only in this tab. They cannot become trusted corrections or decisions.
+
 ## Run the investigation
 
 From the repository root with Python 3.13, run the standard-library demo.

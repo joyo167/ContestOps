@@ -33,6 +33,8 @@ The start and observation times use UTC sessions and microsecond timestamps. Int
 
 Candidates are raw input lines keyed by proposal and ordinal. This deliberately preserves duplicates for diagnostics. Composite foreign keys bind every candidate to a member of that proposal's snapshot. Before scoring, the API checks ambiguity, trace presence, scope, missing and repeated IDs. The engine independently enforces coverage and revision binding. A valid private run stores one immutable JSONB projection of both boards, pair evidence and changes per proposal version, alongside the engine identifier. The normalized originals and candidate rows remain the replay inputs. An import never modifies a prior run. A trial request on a superseded snapshot fails.
 
+[Custom scenarios](phase-2-api.md#custom-hypothetical-input) read the pinned evidence and use transient candidates in memory. Their identities never enter proposals or runs. The final freshness read detects a superseding import during scoring. Results identify the precise snapshot even if another import follows immediately. No migration is required.
+
 ## Reads and transactions
 
 Psycopg uses a pool of zero to four connections with bounded waiters, three-second acquisition timeout and a five-second statement timeout. The CLI uses short-lived connections. Reads use parameterized bulk queries against pinned IDs. Immutable source rows and fixed registries permit connection release between reads. Scoring takes place outside database transactions. Import and result insertion take the same transaction advisory lock on contest identity. Result insertion rechecks the latest snapshot and compares any stored result on replay. No HTTP call runs inside that transaction.

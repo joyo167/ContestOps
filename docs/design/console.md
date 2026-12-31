@@ -9,7 +9,7 @@ The [React entry point](../../apps/web/src/main.tsx) owns the responsive sidebar
 | /incidents/inc-001 | Inspect linked reports, the rule, first mismatch, matched windows, original revisions, proposed outcomes and saved impact. |
 | /complaints | Read and filter the manually linked reports and follow a case link. |
 | /standings | Select a board and problem, expand a player and inspect the first accepted submission and charged IDs. |
-| /simulator | Choose an incident and proposal. Run a private calculation or inspect its blocker. |
+| /simulator | Choose a predefined proposal or construct and compare private custom scenarios. |
 
 Use regional for the larger demonstration and synthetic-1 for Logic Sprint. [Typed requests](../../apps/web/src/client.ts) use openapi-fetch with a generated schema. Regenerate it with `make contracts` after changing FastAPI. TanStack Query caches keyed requests, including contest and snapshot for evidence. The active aggregate query polls at three-second intervals, deduplicates pending reads and pauses interval refresh when hidden. Failures preserve the last successful aggregate and expose retry. A changed snapshot remounts the work area. React Router holds navigation, filters and pagination. The client formats results supplied by Python.
 
@@ -18,6 +18,14 @@ Use regional for the larger demonstration and synthetic-1 for Logic Sprint. [Typ
 The [timing diagram](../../apps/web/src/trace.tsx) derives step paths from binary samples. Hover, focus or select a clock to update the readout. The mismatch retains its highlighted column. A table provides all values without interpreting the graphics. The responsive layout moves the rule beside or immediately below the waveform, keeps wide tables scrollable and pins the participant column on standings.
 
 Local Chrome review covered both themes at 390 × 844, 768 × 1024, 1280 × 800, 1440 × 900 and 1920 × 1080. The second pass tightened laptop standings columns, moved mobile statement context and checked menu, dialog and keyboard focus. Captures under ignored `artifacts/` stay local.
+
+## Custom scenarios
+
+Choose **Custom Scenario** in the simulator. The contest selector keeps this mode active. Select a problem with an investigation, then its incident. Missing trace evidence and ambiguous statements remain blocked. Inspect the frozen ID and epoch before changing verdicts. The [editor](../../apps/web/src/scenario.tsx) counts edits and unchanged attempts over the entire affected set. Search and original-verdict filters narrow the view. Select all applies to every matching page. Changing a filter clears selection and retains edits. Restore returns one row to its observed verdict. Clear edits retains the filters. Reset to baseline also clears filters, selection, name and comparison source.
+
+**Save scenario** keeps a named set of inputs in session storage for the current tab, contest, snapshot, investigation and problem. To compare A with B, load B and select A under **Compare with**. Choose Original to compare either one with the baseline. Delete removes the loaded name from the tab. Reset leaves named inputs available. These inputs are private synthetic hypotheses with no audit or decision status.
+
+**Run simulation** locks the editor during the request. Failures retain edits. A change to the input set or reference hides obsolete results. A successful calculation focuses the [impact comparison](../../apps/web/src/impact.tsx), reports server computation time for custom runs and indicates identical repeats. Predefined trials show round-trip time and verify the immutable saved projection on replay. The server supplies all scoring, rank, movement and top-100 membership data. Filters and paging preserve global ranks. Rank motion uses stable identities within the visible page and respects reduced motion.
 
 ## Phase 2 follow-up audit
 
@@ -28,3 +36,5 @@ The initial scan identified a snapshot label mismatch, nested interaction in the
 The final local run reported zero automated violations across 36 scans using the WCAG 2.0, 2.1 and 2.2 A and AA rule tags available in axe. All six screens fit 320 and 640 CSS pixels without page-wide overflow in the tested states. Tables scroll inside their own regions. A separate Chromium tab-zoom check verified 200% at a 1,280-pixel starting width on all six views. Representative images are local under `artifacts/review/`.
 
 Automated checks cannot certify WCAG conformance. Review axe's incomplete contrast and semantics findings, the spoken waveform and table sequence with assistive technology, high-contrast modes, real touch ergonomics, browser zoom outside Chromium and actual Safari with VoiceOver. Continue manual checks in error and loading states.
+
+The custom workspace pass added five journeys per engine. The expanded suite passed 27 cases in each engine, including 42 axe scans in total with no reported violations under the same tags. Local Chromium captures before and after the s4 edit calculation cover both themes at 1440 × 960, 1280 × 800 and 390 × 844 under ignored `artifacts/scenarios/`. At phone width, the ID, problem, time and edited indicator share the participant cell to keep verdict controls in view. The wider impact table scrolls inside a focusable region.

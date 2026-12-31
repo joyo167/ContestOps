@@ -42,6 +42,10 @@ See [schema and query plans](../architecture/phase-2-schema.md), [local checks](
 
 During the review of `490ec3d`, [migration 002](../../database/migrations/002_bind_evidence.sql) tightened proposal binding. The console checks returned snapshot identity before caching evidence or trial responses and refuses unavailable proposal IDs. The [RTL comparison](../../integrations/rtl-judge/compatibility.md) identifies a worker scoring conflict and missing event history. Only an explicit offline synthetic supplement can exercise this comparison.
 
+### Phase 2 clarification on custom scenarios
+
+The [custom endpoint](../architecture/phase-2-api.md#custom-hypothetical-input) is a private arithmetic exercise. A tab retains named inputs and the server recomputes comparisons on demand. This keeps exploratory edits out of the evidence ledger. For these hypotheses alone, expand sparse overrides into complete inputs against the same frozen revisions. Never infer omitted correction evidence. Keep the predefined path, complete-candidate checks and persisted projections intact. No custom scenario qualifies for approval or publication.
+
 ## Conditions for reconsideration
 
 Revisit projection storage, mutable registries, contention and isolation before operational ingestion. [ADR 013](013-approval.md) still governs future decisions.
