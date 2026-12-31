@@ -1,6 +1,6 @@
 # Product requirements
 
-**Phase 0J design baseline after external architecture review.** The [vision](vision.md) describes the investigation path. The initial data source is synthetic. No requirements have been verified against a running application. Later capabilities need their own phase approval.
+**Phase 0J design baseline after external architecture review.** The [vision](vision.md) describes the investigation path. The initial data source is synthetic. [Phase 2 checks](../engineering/phase-2.md) cover the local synthetic subset. Identity and review permissions remain planned. Later capabilities need their own phase approval.
 
 ## Permissions matrix
 

@@ -32,3 +32,4 @@ Dates identify when records were written. When a decision changes, preserve its 
 | [014 — AI evidence verification and tool authorization](014-ai-evidence.md) | Accepted design |
 | [015 — Observability and graceful degradation](015-observability.md) | Accepted design |
 | [016 — ML evaluation and reproducibility](016-ml-evaluation.md) | Accepted design |
+| [017 — Synthetic console and private trial storage](017-local-console.md) | Accepted design |

@@ -13,7 +13,7 @@ Start with the [current status](README.md), [progress tracker](docs/engineering/
 ## Verification and documentation
 
 - For documentation changes, inspect rendered structure, internal links, diagrams, filenames and the accuracy of status claims. Check ignore rules when adding fixture or artifact paths.
-- For future code, test business rules at the unit level, persistence and adapter boundaries through integration tests, and critical organizer journeys end to end. Cover failure, retries, authorization and inference-off behavior where relevant.
+- For console changes follow the [local test guide](docs/engineering/phase-2.md). Run `make contracts` and review changes to the generated types with API changes. Test business rules at the unit level, persistence and adapter boundaries through integration tests, and critical organizer journeys end to end. Cover failure, retries, authorization and inference-off behavior where relevant.
 - Record the commands run, results, missing checks and their reasons. For measurements, include workload, hardware, method and units. For Phase 1 changes, run the [locked local checks](docs/engineering/scoring-engine.md#reproduce-the-checks) before pushing.
 - Update affected documentation, decision records and [progress](docs/engineering/progress.md) in the same change. Keep proposals, experiments and verified behavior distinct. Only the external teaching workflow verifies learning.
 

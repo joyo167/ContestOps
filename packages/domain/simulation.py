@@ -148,7 +148,7 @@ def _validate(
     return valid
 
 
-def _impact(
+def compare_boards(
     original: Board, trial: Board, changed: frozenset[str], direct: frozenset[str], k: int
 ) -> Impact:
     before = {e.participant: e for e in original.entries}
@@ -197,5 +197,5 @@ def simulate(
         affected,
         original,
         trial,
-        _impact(original, trial, changed, direct, top_k),
+        compare_boards(original, trial, changed, direct, top_k),
     )

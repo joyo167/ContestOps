@@ -1,0 +1,285 @@
+.modes,
+.tools,
+.baseline,
+.pair,
+.versus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modes {
+  border: 1px solid var(--line);
+  background: var(--rail);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+.modes button {
+  flex: auto;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.modes button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--card);
+}
+.builder fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.baseline {
+  justify-content: space-between;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.baseline b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.gain,
+.completion {
+  color: var(--green);
+}
+.loss {
+  color: var(--red);
+}
+.scenarioSummary {
+  margin: 18px 0 20px;
+  padding: 14px 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  border-block: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.scenarioSummary b {
+  display: block;
+  font:
+    500 clamp(18px, 2vw, 25px)/1.35 Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.8px;
+  color: var(--ink);
+}
+.scenarioSummary div:nth-child(2) b {
+  color: var(--red);
+}
+.tools h3 {
+  margin: 0 auto 0 0;
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+.tools .search {
+  max-width: 285px;
+  min-width: min(100%, 220px);
+}
+.tools select {
+  max-width: min(100%, 220px);
+}
+.builder .tools :is(button, select, .search, input):not(.primary),
+.impact select {
+  min-height: 36px;
+}
+.builder :is(td, th),
+.impact :is(td, th) {
+  padding: 7px clamp(5px, 0.74vw, 12px);
+}
+.builder tbody th,
+.impact tbody th {
+  color: var(--ink);
+  background: var(--card);
+  font-weight: 600;
+}
+.builder tbody th,
+.impact tr th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.builder .modified :is(td, th) {
+  background: var(--accentbg);
+}
+.builder .modified td:first-child {
+  box-shadow: inset 3px 0 var(--red);
+}
+.builder .modified td:nth-last-child(2) {
+  font-weight: 700;
+}
+.builder input[type="checkbox"] {
+  display: block;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  cursor: pointer;
+  accent-color: var(--ink);
+  margin: 4px;
+}
+.builder input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--red) !important;
+}
+.builder td select {
+  min-height: 32px;
+  padding: 0 10px;
+  font: 13px var(--mono);
+}
+.builder .scroll,
+.impact .scroll {
+  margin: 12px 0 16px;
+}
+.selection {
+  margin: 10px 0;
+}
+.execution {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  gap: 16px;
+}
+.execution label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  margin-left: auto;
+  max-width: 100%;
+}
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0 14px;
+  overflow-wrap: anywhere;
+}
+.impact {
+  scroll-margin-top: 90px;
+}
+.impact p {
+  margin: 6px 0;
+}
+.impact .tools {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.versus {
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 550;
+  letter-spacing: -0.6px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.versus svg.lucide {
+  height: 24px;
+  width: 24px;
+  color: var(--red);
+}
+.pair {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.pair span,
+.pair svg {
+  color: var(--muted);
+}
+.pair svg.lucide {
+  width: 14px;
+}
+.impact :is(td, th) {
+  padding-block: 12px;
+}
+@media (max-width: 800px) {
+  .scenarioSummary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tools h3 {
+    width: 100%;
+  }
+  .tools .search,
+  .tools select {
+    max-width: 100%;
+    flex: auto;
+  }
+  .execution label {
+    margin: 0;
+    width: 100%;
+  }
+  .execution .primary {
+    width: 100%;
+  }
+  .modes {
+    width: 100%;
+  }
+  .modes button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .session .search {
+    flex: 1 1 100%;
+  }
+  .session select {
+    min-width: 0;
+  }
+  .builder .scroll,
+  .impact .scroll {
+    margin-inline: -8px;
+  }
+  .builder td,
+  .builder th,
+  .impact td,
+  .impact th {
+    padding-inline: 9px;
+  }
+}
+.narrow {
+  display: none;
+}
+@media (min-width: 1000px) and (min-height: 550px) {
+  .execution {
+    position: sticky;
+    bottom: 0;
+    background: var(--card);
+    z-index: 2;
+    padding-bottom: 12px;
+    margin-bottom: -12px;
+  }
+  .builder :is(button, select, input) {
+    scroll-margin-block: 100px;
+  }
+}
+@media (max-width: 680px) {
+  .builder tr > :is(:nth-child(2), :nth-child(4), :nth-child(5), :nth-child(8)),
+  .builder .wide {
+    display: none;
+  }
+  .builder .narrow {
+    display: block;
+  }
+  .builder tr :is(td, th) {
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .builder tr small {
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.4;
+  }
+  .builder td select {
+    padding: 0 4px;
+    min-height: 38px;
+  }
+  .builder tr th[scope="row"] {
+    position: static;
+  }
+  .builder td .icon {
+    width: 28px;
+  }
+  .builder tr td:last-child,
+  .builder tr th:last-child {
+    text-align: center;
+  }
+}
