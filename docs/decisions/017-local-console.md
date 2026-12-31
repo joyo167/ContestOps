@@ -40,6 +40,8 @@ Reject conflicting imports, stale snapshots and incomplete batches. Treat differ
 
 See [schema and query plans](../architecture/phase-2-schema.md), [local checks](../engineering/phase-2.md) and [integration tests](../../tests/integration/).
 
+During the review of `490ec3d`, [migration 002](../../database/migrations/002_bind_evidence.sql) tightened proposal binding. The console checks returned snapshot identity before caching evidence or trial responses and refuses unavailable proposal IDs. The [RTL comparison](../../integrations/rtl-judge/compatibility.md) identifies a worker scoring conflict and missing event history. Only an explicit offline synthetic supplement can exercise this comparison.
+
 ## Conditions for reconsideration
 
 Revisit projection storage, mutable registries, contention and isolation before operational ingestion. [ADR 013](013-approval.md) still governs future decisions.

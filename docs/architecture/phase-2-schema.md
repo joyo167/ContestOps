@@ -1,6 +1,6 @@
 # Implemented PostgreSQL schema
 
-[Migration 001](../../database/migrations/001_evidence.sql) defines the local v0.1 model. Every child key includes the contest. The schema migration ledger is independent. The [Phase 0 model](database-design.md) also describes future role, review and worker tables.
+[Migration 001](../../database/migrations/001_evidence.sql) defines the local v0.1 model. [Migration 002](../../database/migrations/002_bind_evidence.sql) checks candidate problem scope and blocks additional candidate lines after a result is persisted. A generated snapshot key and proposal identity check bind result JSON to its relational proposal. Incident counts use the selected snapshot membership, including when a later import has already arrived. Every child key includes the contest. The schema migration ledger is independent. The [Phase 0 model](database-design.md) also describes future role, review and worker tables.
 
 ```mermaid
 erDiagram

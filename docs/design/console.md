@@ -17,4 +17,14 @@ Use regional for the larger demonstration and synthetic-1 for Logic Sprint. [Typ
 
 The [timing diagram](../../apps/web/src/trace.tsx) derives step paths from binary samples. Hover, focus or select a clock to update the readout. The mismatch retains its highlighted column. A table provides all values without interpreting the graphics. The responsive layout moves the rule beside or immediately below the waveform, keeps wide tables scrollable and pins the participant column on standings.
 
-Local Chrome review covered both themes at 390 × 844, 768 × 1024, 1280 × 800, 1440 × 900 and 1920 × 1080. The second pass tightened laptop standings columns, moved mobile statement context and checked menu, dialog and keyboard focus. Captures under ignored `artifacts/` stay local. This review does not establish screen reader or cross-browser conformance.
+Local Chrome review covered both themes at 390 × 844, 768 × 1024, 1280 × 800, 1440 × 900 and 1920 × 1080. The second pass tightened laptop standings columns, moved mobile statement context and checked menu, dialog and keyboard focus. Captures under ignored `artifacts/` stay local.
+
+## Phase 2 follow-up audit
+
+The locked [Playwright projects](../../apps/web/playwright.config.ts) run with one worker. Each engine passed nine application journeys, a keyboard inspection test and twelve [axe checks](../../apps/web/tests/accessibility.spec.ts) on all six screens in light and dark mode. The local runs used Chromium 161.0.8219.4, Firefox 162.0.1 and Playwright WebKit 27.2. They do not establish actual Safari behavior.
+
+The initial scan identified a snapshot label mismatch, nested interaction in the timing SVG and an undersized link. The corrected button exposes the visible observation, the SVG is a named group with individually focusable clocks, and links and summaries have larger hit areas. Form boundaries and selected themes use stronger contrast. WebKit required explicit focus restoration on dialog close. Scrollable tables expose named focusable regions. Regressions cover keyboard and pointer input, dialog and mobile menu return focus, reduced motion, location history, recovery, stale evidence and late simulation responses.
+
+The final local run reported zero automated violations across 36 scans using the WCAG 2.0, 2.1 and 2.2 A and AA rule tags available in axe. All six screens fit 320 and 640 CSS pixels without page-wide overflow in the tested states. Tables scroll inside their own regions. A separate Chromium tab-zoom check verified 200% at a 1,280-pixel starting width on all six views. Representative images are local under `artifacts/review/`.
+
+Automated checks cannot certify WCAG conformance. Review axe's incomplete contrast and semantics findings, the spoken waveform and table sequence with assistive technology, high-contrast modes, real touch ergonomics, browser zoom outside Chromium and actual Safari with VoiceOver. Continue manual checks in error and loading states.

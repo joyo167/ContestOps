@@ -23,6 +23,7 @@ Visit http://127.0.0.1:5173/ and select Logic Sprint to follow the seven-attempt
 | make contracts | Regenerate TypeScript from the current FastAPI OpenAPI model |
 | make test | Python lint, formatting, strict typing, tests and domain coverage |
 | make web-test | ESLint, Vitest, TypeScript and Vite build |
+| make browsers | Install official Playwright engines into the ignored project cache |
 | make browser | Seed contestops_test and exercise separate test servers on ports 8174 and 5174 |
 
 ## Database setup and recovery
@@ -53,7 +54,7 @@ Each investigated contest has two epochs and six proposal versions. Epoch zero i
 
 ## Verification and limitations
 
-Run `make test-db`, `make test`, `make contracts`, `make web-test` and `make browser`. Local Playwright uses installed Chrome. CI installs pinned Playwright's Chromium. Tests create random schemas only after checking database and role and remove just those schemas. Browser tests reuse idempotent synthetic test data. Integration checks compare the [SQL oracle](../architecture/phase-2-schema.md) with Phase 1 for both investigated contests, empty and boundary boards, multiple revisions, bytewise ties and indirect movement. Local results were 135 Pytest tests, 401/401 domain statements and 84/84 branches, two component tests and six browser journeys. These coverage figures measure the domain only.
+Run `make test-db`, `make test`, `make contracts`, `make web-test`, `make browsers` and `make browser`. The locked Playwright runner uses Chromium, Firefox and WebKit sequentially. CI also installs system dependencies for all three. Tests create random schemas only after checking database and role and remove just those schemas. Browser tests reuse idempotent synthetic test data. Integration checks compare the [SQL oracle](../architecture/phase-2-schema.md) with Phase 1 for both investigated contests, empty and boundary boards, multiple revisions, bytewise ties and indirect movement. The review run passed 159 Pytest tests, two component tests and 66 Playwright cases. Domain coverage was 401/401 statements and 84/84 branches. A separate coverage run recorded API 451/456 statements and 26/28 branches, database Python 207/227 and 61/66, and the offline RTL fixture adapter 67/67 and 6/6. SQL itself is exercised by integration tests and excluded from Python coverage. See the [compatibility matrix](../../integrations/rtl-judge/compatibility.md).
 
 Local Apple M2 with 8 GiB RAM, Python 3.13.7 and PostgreSQL 15.17. After one warm-up per route, five sequential loopback HTTP calls per route including body reads gave regional medians of 5.26 ms for overview, 16.00 ms for first-page standings, 8.82 ms for C evidence and 36.08 ms for a repeat private simulation. The last operation recomputes both boards and compares the persisted result. These measurements cover one client and warm data. The [capacity objectives](capacity-plan.md) remain unverified.
 
