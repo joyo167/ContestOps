@@ -1,0 +1,36 @@
+Statement|Medium|With req held for three clocks, are we counting transactions or samples?
+Statement|Low|Does <= mean nonblocking assignment or less than here?
+Statement|Medium|After a 101 match the suffix is a prefix too. Is it consumed?
+Statement|Low|For two equally cheap walks what does canonical mean?
+Statement|Medium|The prose permits duplicate keys. Figure four discards the latter. Which wins?
+Verdict|High|The gold trace and mine diverge only at t=X before initialization. Red cross anyway.
+Verdict|Medium|How did a divider that never leaves reset get a green tick?
+Verdict|Medium|Same binary, same stdin, alternating AC and RE. I can reproduce this.
+Verdict|Medium|Local diff is empty right down to the CRLF but the grader says no
+Verdict|Medium|Output within 0.000001 was disallowed despite the posted tolerance
+Execution|High|No verdict because iverilog segfaulted prior to elaborating top.sv
+Execution|High|Spinner since lunch and not one test has begun
+Execution|Medium|It says WA from last run while the new run has been queued for ages
+Execution|High|Worker lost its heartbeat while running the scorer. All jobs stalled.
+Execution|Medium|The submit POST went through but it never got a running slot
+Standings|High|Two balloons on my desk, one green square beside our team on the wall
+Standings|Medium|Judge fixed my result but we're still behind a team with fewer solves
+Standings|Medium|Why did an old WA cost us minutes twice on the board?
+Standings|High|Our captain merged accounts and our place in the results vanished
+Standings|Medium|AC at 11:59 was credited at 12:04 even though submission time decides rank
+Access|High|My badge gets me through the door but the arena calls me a guest
+Access|High|I see every task except the one my teammates are solving
+Access|High|The password reset succeeded but I'm sent back to SSO every click
+Access|High|Missing entitlement on the RTL starter archive. Can you grant it?
+Access|Medium|Joining from a backup machine says this seat is already occupied
+Other|Low|Is there a place to charge a laptop between rounds?
+Other|Low|I'd love to see the setter's proof after the timer ends
+Other|Medium|Another team is pasting answers in a group conversation
+Other|Low|Are there buses back to campus once judging closes?
+Other|Low|Please give the people writing the testbenches my compliments
+?|High|Can't sign in and our standings lost two solves
+?|Medium|It went red again
+?|Medium|maybe wrong answer or maybe worker timeout
+?|Low|zzxq frrp 9991
+?|Medium|WA?
+?|High|Help everything vanished
