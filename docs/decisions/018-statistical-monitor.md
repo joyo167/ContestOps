@@ -2,7 +2,7 @@
 
 **Date** — 2027-01-01
 
-**Status** — Proposed
+**Status** — Accepted design
 
 ## Context
 
@@ -24,7 +24,7 @@ A fixed WA threshold can flag persistent difficulty. A pooled WA comparison miss
 
 Trial the validation-selected triage policy. Prepare a deterministic synthetic stream and versioned as-of windows under a worker lease. Expose time-bounded evidence to reviewers and directors. Only a director can create or link an investigation. Keep evaluation truth outside the application.
 
-Following external review of `844be7e`, separate recovery eligibility from published state. Retain every contributor and its trigger, transition and correction observations at each revision. Preserve group identity through withdrawal and reopening. Bind source reads to the chosen revision and window. The existing JSON representation supports this change without a schema migration. This decision remains proposed pending external re-review.
+Following external review of `844be7e`, separate recovery eligibility from published state. Retain every contributor and its trigger, transition and correction observations at each revision. Preserve group identity through withdrawal and reopening. Bind source reads to the chosen revision and window. The existing JSON representation supports this change without a schema migration. External engineering review accepted the corrections at `603270d` for local synthetic use. Independent families, sustained load and real-source validation remain open.
 
 ## Reasoning
 
