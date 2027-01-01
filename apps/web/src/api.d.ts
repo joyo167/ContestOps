@@ -548,6 +548,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ops/{contest}/routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_ops__contest__routing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/{contest}/routing/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Model Health */
+        get: operations["model_health_api_ops__contest__routing_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/{contest}/routing/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_api_ops__contest__routing_try_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -616,6 +667,12 @@ export interface components {
             dismissal: string | null;
             /** Case Id */
             case_id: string | null;
+        };
+        /** Alternative */
+        Alternative: {
+            category: components["schemas"]["Topic"];
+            /** Score */
+            score: number;
         };
         /** Board */
         Board: {
@@ -826,6 +883,26 @@ export interface components {
             /** Rationale */
             rationale?: string | null;
         };
+        /** Entry */
+        Entry: {
+            /** Receipt */
+            receipt: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Action */
+            action: string;
+            /** Actor */
+            actor: string | null;
+            category: components["schemas"]["Topic"] | null;
+            prediction: components["schemas"]["Prediction"] | null;
+            /** Fingerprint */
+            fingerprint: string | null;
+        };
         /** Error */
         Error: {
             /** Code */
@@ -894,6 +971,13 @@ export interface components {
             candidates: components["schemas"]["Override"][];
             /** Blocked */
             blocked: string | null;
+        };
+        /** Feature */
+        Feature: {
+            /** Term */
+            term: string;
+            /** Contribution */
+            contribution: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1026,6 +1110,27 @@ export interface components {
             login: string;
             /** Password */
             password: string;
+        };
+        /** ModelHealth */
+        ModelHealth: {
+            /** Available */
+            available: boolean;
+            /** Version */
+            version: string;
+            /** Dataset */
+            dataset: string | null;
+            /** Selected */
+            selected: string | null;
+            /** Threshold */
+            threshold: number | null;
+            /** Labels */
+            labels: string[];
+            /** Results */
+            results: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["Performance"];
+                };
+            };
         };
         /** Monitor */
         Monitor: {
@@ -1179,6 +1284,25 @@ export interface components {
              */
             detail: string;
         };
+        /** Operating */
+        Operating: {
+            /** Coverage */
+            coverage: number;
+            /** Count */
+            count: number;
+            /** Manual */
+            manual: number;
+            /** Accuracy */
+            accuracy: number | null;
+            /** Incorrect */
+            incorrect: number | null;
+            /** High Errors */
+            high_errors: number;
+            /** Abstention */
+            abstention: {
+                [key: string]: number;
+            };
+        };
         /** Override */
         Override: {
             /** Attempt */
@@ -1238,6 +1362,28 @@ export interface components {
             /** Penalty */
             penalty: number;
         };
+        /** Performance */
+        Performance: {
+            /** Accuracy */
+            accuracy: number;
+            /** Precision */
+            precision: number;
+            /** Recall */
+            recall: number;
+            /** F1 */
+            f1: number;
+            /** Weighted */
+            weighted: number;
+            /** Matrix */
+            matrix: number[][];
+            /** Classes */
+            classes: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            operating: components["schemas"]["Operating"];
+        };
         /** Playback */
         Playback: {
             /**
@@ -1258,6 +1404,28 @@ export interface components {
              * @default 120
              */
             seconds: number;
+        };
+        /** Prediction */
+        Prediction: {
+            category: components["schemas"]["Topic"] | null;
+            /** Score */
+            score: number | null;
+            /** Status */
+            status: string;
+            /** Kind */
+            kind: string;
+            /** Model */
+            model: string | null;
+            /** Version */
+            version: string | null;
+            /** Features */
+            features: components["schemas"]["Feature"][];
+            /** Alternatives */
+            alternatives: components["schemas"]["Alternative"][];
+            /** Manual */
+            manual: boolean;
+            /** Ms */
+            ms: number;
         };
         /** Preview */
         Preview: {
@@ -1516,6 +1684,50 @@ export interface components {
             /** Epoch */
             epoch: number;
         };
+        /** Route */
+        Route: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "assign_route" | "correct_route" | "defer_route" | "accept_route" | "reclassify";
+            /** Receipt */
+            receipt: string;
+            /** Revision */
+            revision: number;
+            category?: components["schemas"]["Topic"] | null;
+        };
+        /** Routing */
+        Routing: {
+            /** History */
+            history: components["schemas"]["Entry"][];
+            /** Total */
+            total: number;
+            /** Pending */
+            pending: number;
+            /** Failures */
+            failures: number;
+            /** Corrections */
+            corrections: number;
+            /** Awaiting */
+            awaiting: number;
+            /** Low */
+            low: number;
+            /** Topics */
+            topics: {
+                [key: string]: number;
+            };
+            /** Problems */
+            problems: {
+                [key: string]: number;
+            };
+            /** Trend */
+            trend: {
+                [key: string]: number;
+            };
+            /** Labels */
+            labels: string[];
+        };
         /** Row */
         Row: {
             /** Participant */
@@ -1637,6 +1849,8 @@ export interface components {
         };
         Text: string;
         Title: string;
+        /** @enum {string} */
+        Topic: "Access" | "Execution" | "Other" | "Standings" | "Statement" | "Verdict";
         /** Trace */
         Trace: {
             /** Bits */
@@ -1687,6 +1901,13 @@ export interface components {
             action: "simulate" | "submit";
             /** Proposal */
             proposal: string;
+        };
+        /** TrialText */
+        TrialText: {
+            /** Text */
+            text: string;
+            /** Model */
+            model?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -3427,7 +3648,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Complaint-Input"] | components["schemas"]["Create"] | components["schemas"]["Edit"] | components["schemas"]["Investigate"] | components["schemas"]["Propose"] | components["schemas"]["Trial"] | components["schemas"]["Decide"] | components["schemas"]["Import"] | components["schemas"]["Retry"] | components["schemas"]["Replay"] | components["schemas"]["Playback"] | components["schemas"]["Triage"] | components["schemas"]["Publish"];
+                "application/json": components["schemas"]["Complaint-Input"] | components["schemas"]["Create"] | components["schemas"]["Edit"] | components["schemas"]["Investigate"] | components["schemas"]["Propose"] | components["schemas"]["Trial"] | components["schemas"]["Decide"] | components["schemas"]["Import"] | components["schemas"]["Retry"] | components["schemas"]["Replay"] | components["schemas"]["Playback"] | components["schemas"]["Triage"] | components["schemas"]["Route"] | components["schemas"]["Publish"];
             };
         };
         responses: {
@@ -3613,6 +3834,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Observation"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_ops__contest__routing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    model_health_api_ops__contest__routing_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelHealth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_ops__contest__routing_try_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prediction"];
                 };
             };
             /** @description Validation Error */

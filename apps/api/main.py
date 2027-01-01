@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException
 from database.config import dsn
 from packages.domain.models import ValidationError
 
-from . import auth, commands, monitor, workspace
+from . import auth, commands, monitor, routing, workspace
 from .repository import Fault
 from .routes import router
 
@@ -44,6 +44,7 @@ def create_app(connection: str | None = None) -> FastAPI:
     app.include_router(commands.router)
     app.include_router(workspace.router)
     app.include_router(monitor.router)
+    app.include_router(routing.router)
 
     def failure(request: Request, status: int, code: str, message: str) -> JSONResponse:
         return JSONResponse(

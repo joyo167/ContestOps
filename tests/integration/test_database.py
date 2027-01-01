@@ -28,8 +28,9 @@ def test_changed_migration_and_rollback(repo: Repository, tmp_path: Path) -> Non
         fourth = tmp_path / "004_review_integrity.sql"
         fourth.write_bytes((SQL / fourth.name).read_bytes())
         (tmp_path / "005_monitor.sql").write_bytes((SQL / "005_monitor.sql").read_bytes())
-        (tmp_path / "006_failure.sql").write_text("CREATE TABLE partial(i int); SELECT 1/0")
-        with pytest.raises(RuntimeError, match="006_failure"):
+        (tmp_path / "006_routing.sql").write_bytes((SQL / "006_routing.sql").read_bytes())
+        (tmp_path / "007_failure.sql").write_text("CREATE TABLE partial(i int); SELECT 1/0")
+        with pytest.raises(RuntimeError, match="007_failure"):
             migrate(db, tmp_path)
         assert db.execute("SELECT to_regclass('partial')").fetchone() == (None,)
         assert migrate(db) == []

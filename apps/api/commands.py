@@ -11,6 +11,7 @@ from apps.worker.queue import enqueue, notify
 
 from .auth import authenticate, digest
 from .monitor import Playback, Replay, Triage, control
+from .routing import Route, review
 from .schemas import Override
 from .store import Record, Store, check, uid
 
@@ -112,6 +113,7 @@ type Command = Annotated[
     | Replay
     | Playback
     | Triage
+    | Route
     | Publish,
     Field(discriminator="action"),
 ]
@@ -408,6 +410,9 @@ def perform(
             b.description,
         )
         enqueue(s, c, u, "complaint", key)
+    elif isinstance(b, Route):
+        key = b.receipt
+        job = review(s, c, u, b, details)
     elif isinstance(b, (Replay, Playback, Triage)):
         key, job, case = control(s, c, u, key, b, details)
     elif isinstance(b, Create):

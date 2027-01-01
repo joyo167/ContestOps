@@ -13,14 +13,17 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool, PoolTimeout
 
 from apps.api import schemas as m
+from apps.api.auth import digest
 from apps.api.commands import assigned, proposal, verify
 from apps.api.repository import Fault, Repository
+from apps.api.routing import record, text_of
 from apps.api.service import comparison, evidence
 from apps.api.store import Record, Store, uid
 from database.config import dsn
 from database.importer import normalize, persist
 from database.replay import build, install
 from database.seeds.demo import regional, sprint
+from intelligence.inference.routing import infer
 from packages.domain.models import ValidationError, Verdict
 from packages.domain.simulation import Candidate, Correction, simulate
 
@@ -38,11 +41,18 @@ def prepare(repo: Repository, j: Record) -> Record:
         return {"projection": build(spec["seed"], spec["population"])}
     if kind == "import":
         return {"batch": normalize(regional() if c == "regional" else sprint())}
-    if kind == "complaint":
+    if kind in ("complaint", "classify"):
         report = repo.rows(
-            "SELECT problem,owner FROM receipts WHERE contest=%s AND id=%s", c, j["resource"]
+            "SELECT problem,owner,subject,description FROM receipts WHERE contest=%s AND id=%s",
+            c,
+            j["resource"],
         )[0]
-        return {"owner": report["owner"], "problem": report["problem"]}
+        return {
+            "owner": report["owner"],
+            "problem": report["problem"],
+            "prediction": infer(text_of(report)),
+            "fingerprint": digest(text_of(report)),
+        }
     if kind == "notification":
         return {}
     meta = repo.contest(c)
@@ -123,8 +133,8 @@ def commit(s: Store, j: Record, out: Record) -> None:
     ):
         q.end(s, j, "Superseded", "Input changed")
         return
-    if kind in ("replay", "import", "investigation", "simulation", "impact"):
-        director = kind in ("replay", "import", "investigation") and s.find(
+    if kind in ("classify", "replay", "import", "investigation", "simulation", "impact"):
+        director = kind in ("classify", "replay", "import", "investigation") and s.find(
             """SELECT login FROM memberships JOIN accounts USING(login)
              WHERE contest=%s AND login=%s AND authority='director' AND memberships.enabled AND accounts.enabled FOR SHARE""",
             c,
@@ -142,7 +152,10 @@ def commit(s: Store, j: Record, out: Record) -> None:
             c,
             key,
         )
+    elif kind == "classify":
+        record(s, j, out)
     elif kind == "complaint":
+        record(s, j, out)
         q.notify(
             s,
             c,

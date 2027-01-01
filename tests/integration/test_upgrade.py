@@ -27,6 +27,7 @@ def test_populated_phase_two_copy(isolated: str, tmp_path: Path) -> None:
                 "003_operations.sql",
                 "004_review_integrity.sql",
                 "005_monitor.sql",
+                "006_routing.sql",
             ]
             assert not migrate(db)
             assert repo.freeze(repo.contest("synthetic-1")).id == original.id
