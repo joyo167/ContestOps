@@ -19,6 +19,7 @@ import { Cases, Reviews, Timeline } from "./operationsCases";
 import { Head, State, Empty } from "./ui";
 import "./operations.css";
 import { Live } from "./monitor";
+import { RoutingDesk } from "./routing";
 
 type Identity = Models["Identity"];
 export type Data = Models["Workspace"];
@@ -336,13 +337,15 @@ function Desk({
   pages.push("Inbox");
   const view = new URLSearchParams(location.search).get("view");
   const requested: Page =
-    view === "health"
-      ? "System Health"
-      : view && ["monitor", "alerts", "analysis", "replay"].includes(view)
-        ? "Live Monitor"
-        : authority === "participant"
-          ? "My complaints"
-          : "Incident Center";
+    view && ["routing", "try", "evaluation"].includes(view)
+      ? "Complaint Center"
+      : view === "health"
+        ? "System Health"
+        : view && ["monitor", "alerts", "analysis", "replay"].includes(view)
+          ? "Live Monitor"
+          : authority === "participant"
+            ? "My complaints"
+            : "Incident Center";
   const [page, go] = useState<Page>(
     pages.includes(requested) ? requested : pages[0],
   );
@@ -449,7 +452,10 @@ function Desk({
         })}
       </nav>
       <main>
-        <Head label={"Private workspace · " + authority} title={page}>
+        <Head
+          label={"Private workspace · " + authority}
+          title={page === "Complaint Center" ? "Complaint Intelligence" : page}
+        >
           <small>
             <RadioTower /> {workspace.error ? "Offline" : "Local · Synthetic"}
           </small>
@@ -481,7 +487,16 @@ function Desk({
               )}
               {page === "Incident Center" && <Cases data={data} send={send} />}
               {page === "Complaint Center" && (
-                <Reports data={data} send={send} />
+                <RoutingDesk
+                  key={contest}
+                  data={data}
+                  send={send}
+                  contest={contest}
+                  csrf={session.csrf}
+                  view={view}
+                >
+                  <Reports data={data} send={send} />
+                </RoutingDesk>
               )}
               {page === "Review Center" && <Reviews data={data} send={send} />}
               {page === "Audit History" && <Timeline events={data.history} />}

@@ -307,7 +307,7 @@ def workspace(request: Request, contest: str) -> Workspace:
                 Report(**x)
                 for x in s.all(
                     """SELECT r.*,ARRAY(SELECT case_id FROM groupings g WHERE g.contest=r.contest AND g.receipt=r.id) links,
-                EXISTS(SELECT 1 FROM jobs WHERE contest=r.contest AND resource=r.id AND kind='complaint' AND state='Completed') processed
+                EXISTS(SELECT 1 FROM jobs WHERE contest=r.contest AND resource=r.id AND kind IN ('complaint','classify') AND state='Completed') processed
                 FROM receipts r WHERE contest=%s ORDER BY r.created DESC""",
                     c,
                 )
