@@ -1,4 +1,4 @@
-name: Python domain
+name: ContestOps verification
 
 on:
   push:
@@ -71,6 +71,8 @@ jobs:
           make contracts
           git diff --exit-code -- apps/web/src/api.d.ts
           make web-test
+      - name: Check private UI formatting
+        run: apps/web/node_modules/.bin/prettier --check apps/web/src/operations* apps/web/tests/operations.spec.ts
       - name: Exercise isolated browser journeys
         run: |
           PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright" apps/web/node_modules/.bin/playwright install --with-deps chromium firefox webkit

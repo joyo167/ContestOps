@@ -22,6 +22,7 @@ import {
   ChevronRight,
   FlaskConical,
   LayoutGrid,
+  LockKeyhole,
   Menu,
   MessageSquareText,
   Monitor,
@@ -37,6 +38,7 @@ import { State, utc } from "./ui";
 import { Overview, Incidents, Complaints } from "./pages";
 import { Detail, Simulator, Standings } from "./investigation";
 import "./style.css";
+import { Operations } from "./operations";
 
 const links = [
   ["overview", "Overview", LayoutGrid],
@@ -150,6 +152,10 @@ function Workspace() {
           ))}
         </nav>
         <div className="bottom">
+          <NavLink to="/operations">
+            <LockKeyhole />
+            <span>Private sign in</span>
+          </NavLink>
           <Themes />
           <div className="identity">
             <RadioTower />
@@ -284,6 +290,10 @@ createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>
       <Routes>
+        <Route
+          path="/operations"
+          element={<Operations themes={<Themes />} />}
+        />
         <Route path="/:contest" element={<Workspace />}>
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<Overview />} />
