@@ -1,6 +1,6 @@
 """Prepare replay projections off-transaction and install atomically under a job lease."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 from psycopg.types.json import Jsonb
 
@@ -34,6 +34,37 @@ def build(seed: int, population: int) -> Prepared:
     rows = features(aggregate(c, events))
     signals = group([s for m in POLICY for s in detect(rows, m)])
     return Prepared(t, events, rows, signals, q.counts(), manifest(t))
+
+
+def evidence(a: Signal, windows: list[Window]) -> dict[str, object]:
+    # Keep the aggregate compact. Each contributor owns its immutable observations.
+    summary = asdict(
+        replace(a, trigger=(), transition=(), corrections=(), contributors=(), refs=())
+    )
+    for name in ("trigger", "transition", "corrections", "refs"):
+        del summary[name]
+    contributors = []
+    for member in a.contributors:
+        snapshot = asdict(member)
+        del snapshot["contributors"], snapshot["refs"]
+        buckets = {w.start for w in member.trigger}
+        cutoff = max((w.available for w in member.trigger), default=member.available)
+        peers = {
+            (w.problem, w.start): w
+            for w in windows
+            if w.start in buckets and w.available <= cutoff
+        }
+        snapshot["comparison"] = [
+            asdict(replace(w, refs=())) | w.metrics() for w in peers.values()
+        ]
+        for field, rows in (
+            ("trigger", member.trigger),
+            ("transition", member.transition),
+            ("corrections", member.corrections),
+        ):
+            snapshot[field] = [asdict(w) | w.metrics() for w in rows]
+        contributors.append(snapshot)
+    return summary | {"contributors": contributors}
 
 
 def install(s: Store, run: str, data: Prepared) -> None:
@@ -75,8 +106,7 @@ def install(s: Store, run: str, data: Prepared) -> None:
         len(data.windows),
     )
     for a in data.alerts:
-        details = asdict(a)
-        supporting = details.pop("refs")
+        details = evidence(a, data.windows)
         s.execute(
             "INSERT INTO statistical_alerts(run,alert,problem,detector) VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING",
             run,
@@ -98,6 +128,6 @@ def install(s: Store, run: str, data: Prepared) -> None:
             run,
             a.key,
             a.version,
-            list(supporting),
+            list(a.refs),
         )
     s.execute("UPDATE replay_runs SET ready=true WHERE id=%s", run)

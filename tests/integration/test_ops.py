@@ -437,6 +437,9 @@ def test_monitor_clock_and_authority(
     send(d, dict(action="advance", run=run, seconds=1500))
     a = read()["alerts"][0]
     assert a["state"] == "Confirmed" and a["available"] == 1470
+    assert a["contributors"][0]["transition"] == []
+    assert d.get(raw, params=dict(params, revision=2)).status_code == 404
+    assert "refs" not in a["contributors"][0]["trigger"][0]
     evidence = d.get(raw, params=params).json()
     assert evidence and all(e["arrived"] <= 1470 for e in evidence)
     send(users["reviewer"], body, code=403)
@@ -456,8 +459,64 @@ def test_monitor_clock_and_authority(
         == 1
     )
     send(d, dict(action="advance", run=run, seconds=1100))
-    assert read()["alerts"][-1]["state"] == "Recovered"
+    alerts = read()["alerts"]
+    assert [x["state"] for x in alerts] == ["Confirmed", "Recovering", "Recovered"]
+    assert [x["available"] for x in alerts] == [1470, 2310, 2430]
+    assert a["contributors"] == alerts[0]["contributors"]
+    assert d.get(raw, params=params).json() == evidence
+    member = alerts[-1]["contributors"][0]
+    assert [(w["wa"], w["settled"]) for w in member["trigger"]] == [(74, 78), (82, 82)]
+    assert [(w["wa"], w["settled"], w["wrong"]) for w in member["transition"]] == [
+        (27, 68, 27 / 68),
+        (37, 90, 37 / 90),
+    ]
+    assert alerts[1]["contributors"][0]["transition"] == member["transition"][:1]
+    assert max(w["available"] for w in member["comparison"]) <= 1470
+    assert [
+        r["n"]
+        for r in repo.rows(
+            "SELECT cardinality(refs) AS n FROM alert_evidence WHERE run=%s ORDER BY revision",
+            run,
+        )
+    ] == [328, 138, 320]
+    for part in ("trigger", "transition"):
+        for w in member[part]:
+            selection = dict(
+                params, revision=3, contributor=member["key"], part=part, bucket=w["start"]
+            )
+            page = users["reviewer"].get(raw, params=selection).json()
+            assert page and all(
+                e["arrived"] <= w["available"]
+                and w["start"] <= e["submitted"] < w["start"] + 120
+                for e in page
+            )
+            assert users["setter"].get(raw, params=selection).status_code == 403
+            assert d.get(raw, params=dict(selection, problem="A")).status_code == 404
+            if part == "transition":
+                assert d.get(raw, params=dict(selection, revision=1)).status_code == 404
+    assert d.get(raw, params=dict(params, part="trigger")).status_code == 422
     send(d, dict(body, action="dismiss_alert", rationale="Earlier reading"), code=409)
     send(d, dict(body, action="dismiss_alert", revision=3, rationale="Resolved in the replay"))
     assert read()["alerts"][0]["dismissal"]
     assert not repo.rows("SELECT 1 FROM decisions WHERE review=%s", run)
+
+    # A second synthetic replay overlaps complaint and handbook screens.
+    other = send(d, dict(action="replay", seed=4, previous=run), code=202)["id"]
+    drain(repo)
+    send(d, dict(action="advance", run=other, seconds=2100))
+    grouped = read()["alerts"]
+    assert len({x["key"] for x in grouped}) == 1
+    assert [x["state"] for x in grouped] == ["Confirmed"] * 4
+    assert [x["state"] for x in grouped[-1]["contributors"]] == ["Confirmed", "Recovered"]
+    reports = dict(
+        params,
+        run=other,
+        revision=2,
+        contributor="complaints-C-1680",
+        part="trigger",
+        bucket=1680,
+    )
+    page = d.get(raw, params=reports).json()
+    assert page and all(1680 <= e["submitted"] < 1800 and e["arrived"] <= 1830 for e in page)
+    assert d.get(raw, params=dict(reports, revision=1)).status_code == 404
+    assert d.get(raw, params=params).status_code == 409

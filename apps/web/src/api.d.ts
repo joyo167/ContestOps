@@ -603,6 +603,13 @@ export interface components {
             first: number | null;
             /** Scope */
             scope: string;
+            /**
+             * Contributors
+             * @default []
+             */
+            contributors: components["schemas"]["Contributor"][];
+            /** Case Problem */
+            case_problem: string;
             /** Acknowledged */
             acknowledged: boolean;
             /** Dismissal */
@@ -722,6 +729,55 @@ export interface components {
             minutes: number;
             /** Participants */
             participants: number;
+        };
+        /** Contributor */
+        Contributor: {
+            /** Key */
+            key: string;
+            /** Detector */
+            detector: string;
+            /** Algorithm */
+            algorithm: string;
+            /** Problem */
+            problem: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Available */
+            available: number;
+            /** Observed */
+            observed: number;
+            /** Baseline */
+            baseline: number;
+            /** Threshold */
+            threshold: number;
+            /** N */
+            n: number;
+            /** History */
+            history: number;
+            /** Completeness */
+            completeness: number;
+            /** State */
+            state: string;
+            /** Version */
+            version: number;
+            /** Severity */
+            severity: string;
+            /** Explanation */
+            explanation: string;
+            /** First */
+            first: number | null;
+            /** Scope */
+            scope: string;
+            /** Trigger */
+            trigger: components["schemas"]["Reading"][];
+            /** Transition */
+            transition: components["schemas"]["Reading"][];
+            /** Corrections */
+            corrections: components["schemas"]["Reading"][];
+            /** Comparison */
+            comparison: components["schemas"]["MonitorWindow"][];
         };
         /** Create */
         Create: {
@@ -1305,6 +1361,49 @@ export interface components {
              */
             action: "update";
             message: components["schemas"]["Text"];
+        };
+        /** Reading */
+        Reading: {
+            /** Problem */
+            problem: string;
+            /** Start */
+            start: number;
+            /** Available */
+            available: number;
+            /** Total */
+            total: number;
+            /** Settled */
+            settled: number;
+            /** Wa */
+            wa: number;
+            /** Pending */
+            pending: number;
+            /** Reports */
+            reports: number;
+            /** Reporters */
+            reporters: number;
+            /** People */
+            people: number;
+            /** Latency */
+            latency: number | null;
+            /** P95 */
+            p95: number | null;
+            /** Queue */
+            queue: number | null;
+            /** Wrong */
+            wrong: number | null;
+            /** Baseline */
+            baseline: number | null;
+            /** History */
+            history: number;
+            /** Peers */
+            peers: number;
+            /** Version */
+            version: number;
+            /** Final */
+            final: boolean;
+            /** Duplicates */
+            duplicates: number;
         };
         /** Receipt */
         Receipt: {
@@ -3495,6 +3594,8 @@ export interface operations {
                 bucket: number;
                 alert?: string | null;
                 revision?: number;
+                contributor?: string | null;
+                part?: ("trigger" | "transition" | "corrections") | null;
                 offset?: number;
             };
             header?: never;

@@ -203,7 +203,11 @@ class MonitorWindow(BaseModel):
     final: bool
 
 
-class Alert(BaseModel):
+class Reading(MonitorWindow):
+    duplicates: int
+
+
+class SignalSummary(BaseModel):
     key: str
     detector: str
     algorithm: str
@@ -223,6 +227,18 @@ class Alert(BaseModel):
     explanation: str
     first: float | None
     scope: str
+
+
+class Contributor(SignalSummary):
+    trigger: list[Reading]
+    transition: list[Reading]
+    corrections: list[Reading]
+    comparison: list[MonitorWindow]
+
+
+class Alert(SignalSummary):
+    contributors: list[Contributor] = []
+    case_problem: str
     acknowledged: bool
     dismissal: str | None
     case_id: str | None
@@ -305,7 +321,7 @@ def projection(s: Store, row: Record) -> Monitor:
         w = summarize(events[0].contest, p, start, at, events, False)
         result.windows.append(MonitorWindow.model_validate(asdict(w) | w.metrics()))
     for r in s.all(
-        """SELECT evidence,acknowledged,dismissal,l.case_id FROM alert_revisions
+        """SELECT evidence,statistical_alerts.problem AS case_problem,acknowledged,dismissal,l.case_id FROM alert_revisions
  JOIN statistical_alerts USING(run,alert) LEFT JOIN alert_links l USING(run,alert)
  WHERE run=%s AND available<=%s ORDER BY available,alert,revision""",
         run,
@@ -332,6 +348,8 @@ def observations(
     bucket: int,
     alert: str | None = None,
     revision: int = 1,
+    contributor: str | None = None,
+    part: Literal["trigger", "transition", "corrections"] | None = None,
     offset: int = Query(0, ge=0),
 ) -> list[Observation]:
     with request.app.state.pool.connection() as db, db.transaction():
@@ -340,20 +358,43 @@ def observations(
         check(row and row["id"] == run and row["ready"], "Replay changed.", 409)
         at = row["clock"]
         limit = row["step_no"] or 2147483647
+        check(
+            not (part or contributor) or (alert and part and contributor),
+            "Incomplete evidence selection.",
+            422,
+        )
         if alert:
             item = s.one(
-                """SELECT refs,available FROM alert_evidence JOIN alert_revisions USING(run,alert,revision)
+                """SELECT refs,available,evidence FROM alert_evidence JOIN alert_revisions USING(run,alert,revision)
         WHERE run=%s AND alert=%s AND revision=%s AND available<=%s""",
                 run,
                 alert,
                 revision,
                 watermark(row),
             )
+            refs = item["refs"]
+            cutoff = item["available"]
+            if part:
+                reading = next(
+                    (
+                        w
+                        for member in item["evidence"].get("contributors", [])
+                        if member["key"] == contributor and member["problem"] == problem
+                        for w in member[part]
+                        if w["start"] == bucket and w["available"] <= cutoff
+                    ),
+                    None,
+                )
+                if reading is None:
+                    check(False, "Observation unavailable.", 404)
+                    return []
+                refs = reading["refs"]
+                cutoff = reading["available"]
             rows = s.all(
                 "SELECT payload FROM observations WHERE run=%s AND event_id=ANY(%s) AND arrived<=%s AND seq<=%s ORDER BY seq LIMIT 51 OFFSET %s",
                 run,
-                item["refs"],
-                item["available"],
+                refs,
+                cutoff,
                 limit,
                 offset,
             )
