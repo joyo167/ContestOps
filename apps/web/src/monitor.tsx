@@ -19,6 +19,9 @@ import "./monitor.css";
 
 type Row = Models["MonitorWindow"];
 type Alert = Models["Alert"];
+type Contributor = Models["Contributor"];
+type Reading = Models["Reading"];
+type Part = "trigger" | "transition" | "corrections";
 type Info = Models["Monitor"];
 type Props = Panel & { contest: string; view: string | null };
 type Context = Props & { info: Info };
@@ -27,6 +30,8 @@ type Slice = {
   bucket: number;
   alert?: string;
   revision?: number;
+  contributor?: string;
+  part?: Part;
 };
 const time = (t: number) =>
   [Math.floor(t / 60), Math.floor(t % 60)]
@@ -35,7 +40,7 @@ const time = (t: number) =>
 const pct = (n: number | null) =>
   n === null ? "—" : (100 * n).toFixed(1) + "%";
 const sec = (n: number | null) => (n === null ? "—" : n.toFixed(2) + " s");
-const nameOf = (a: Alert) =>
+const nameOf = (a: Alert | Contributor) =>
   ({
     handbook: "Wrong-answer increase",
     latency: "Judge delay",
@@ -43,7 +48,7 @@ const nameOf = (a: Alert) =>
     duplicates: "Repeated deliveries",
     complaints: "Complaint surge",
   })[a.detector] || a.detector;
-const unit = (a: Alert, n: number) =>
+const unit = (a: Alert | Contributor, n: number) =>
   a.detector === "handbook"
     ? pct(n)
     : a.detector === "pending"
@@ -423,7 +428,8 @@ function SignalList({
             </small>
             <strong>{nameOf(a)}</strong>
             <span>
-              {unit(a, a.baseline)} → {unit(a, a.observed)} · {time(a.start)}
+              Trigger · {unit(a, a.baseline)} → {unit(a, a.observed)} ·{" "}
+              {time(a.start)}
             </span>
           </span>
           <ArrowUpRight />
@@ -748,19 +754,103 @@ function Stats({ rows, inspect }: { rows: Row[]; inspect: Inspect }) {
     </div>
   );
 }
+function measurement(c: Contributor, w: Reading) {
+  if (c.detector === "pending")
+    return (
+      w.pending +
+      " of " +
+      w.total +
+      " pending · " +
+      pct(w.total ? w.pending / w.total : null)
+    );
+  if (c.detector === "complaints")
+    return w.reports + " reports · " + w.reporters + " reporters";
+  if (c.detector === "latency")
+    return (
+      sec(w.queue == null || w.latency == null ? null : w.queue + w.latency) +
+      " · " +
+      w.settled +
+      " settled"
+    );
+  if (c.detector === "duplicates") return w.duplicates + " repeated deliveries";
+  return w.wa + " WA / " + w.settled + " settled · " + pct(w.wrong);
+}
+
+function change(c: Contributor) {
+  if (c.state === "Withdrawn")
+    return "Updated evidence invalidated the original signal.";
+  if (c.state === "Recovered")
+    return "Two consecutive eligible windows fell below the threshold.";
+  if (c.state === "Recovering")
+    return "One eligible window fell below the threshold. A second consecutive window is needed.";
+  if (c.transition.length) return "A renewed spike interrupted recovery.";
+  return c.version > 1
+    ? "Revised evidence supports confirmation."
+    : "The trigger met the confirmation rule.";
+}
+
+function Observations({
+  member,
+  part,
+  alert,
+  inspect,
+}: {
+  member: Contributor;
+  part: Part;
+  alert: Alert;
+  inspect: Inspect;
+}) {
+  return member[part].map((w) => (
+    <div className="sampleRow" key={w.start}>
+      <span>
+        {time(w.start)}–{time(w.start + 120)}
+      </span>
+      <strong>{measurement(member, w)}</strong>
+      <button
+        onClick={() =>
+          inspect({
+            problem: w.problem,
+            bucket: w.start,
+            alert: alert.key,
+            revision: alert.version,
+            contributor: member.key,
+            part,
+          })
+        }
+        aria-label={`View ${part} events at ${time(w.start)}`}
+      >
+        Events <ArrowUpRight />
+      </button>
+    </div>
+  ));
+}
+
 function Investigation({
   info: m,
-  alert: a,
+  alert: latest,
   data,
   send,
   inspect,
 }: Context & { alert: Alert; inspect: Inspect }) {
-  const timeline = m.alerts.filter((x) => x.key === a.key);
-  const first = timeline[0];
-  const rows = m.windows.filter(
-    (w) => w.start >= a.start && w.start < first.end,
-  );
-  const subset = rows.filter((w) => w.problem === a.problem);
+  const timeline = m.alerts.filter((x) => x.key === latest.key);
+  const [revision, selectRevision] = useState<number>();
+  const [source, selectSource] = useState<string>();
+  const a = timeline.find((x) => x.version === revision) ?? latest;
+  const historical = a.version !== latest.version;
+  const contributors = a.contributors;
+  const member =
+    contributors.find((x) => x.key === source) ??
+    contributors.find((x) => x.available === a.available) ??
+    contributors.find(
+      (x) =>
+        x.detector === a.detector &&
+        x.problem === a.problem &&
+        x.state === a.state,
+    ) ??
+    contributors[0];
+  const signal = member ?? a;
+  const rows = member?.comparison ?? [];
+  const changed = contributors.filter((x) => x.available === a.available);
   const [reason, explain] = useState("");
   const [target, pick] = useState("");
   const act = (action: Models["Triage"]["action"]) =>
@@ -772,7 +862,7 @@ function Investigation({
       target: target || null,
       rationale: action === "dismiss_alert" ? reason : null,
     });
-  const options = data.cases.filter((c) => c.problem === a.problem);
+  const options = data.cases.filter((c) => c.problem === a.case_problem);
   return (
     <section>
       <div className="kicker">
@@ -780,18 +870,95 @@ function Investigation({
         {a.scope === "infrastructure"
           ? "Infrastructure"
           : "Problem " + a.problem}{" "}
-        · {a.detector} v{a.algorithm}
+        · {a.state}
       </div>
       <h2>{nameOf(a)}</h2>
-      <p>{a.explanation}</p>
+      <h3>Signal timeline</h3>
+      <ol className="trail">
+        {timeline.map((x) => (
+          <li key={x.version}>
+            <button
+              aria-pressed={x.version === a.version}
+              onClick={() => {
+                selectRevision(x.version);
+                selectSource(undefined);
+              }}
+            >
+              <span>
+                v{x.version} · {time(x.available)}
+              </span>
+              {x.state}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div aria-live="polite">
+        <p className="caption">
+          Revision {a.version} · available at {time(a.available)}
+          {historical ? " · Historical view" : " · Latest"}
+        </p>
+        {contributors.length > 1 && (
+          <>
+            <p>
+              Changed in this revision ·{" "}
+              {changed
+                .map((c) => nameOf(c) + " (" + c.problem + ") · " + c.state)
+                .join(" / ")}
+            </p>
+            <h3>Contributors</h3>
+            <div className="buttons contributors">
+              {contributors.map((c) => (
+                <button
+                  key={c.key}
+                  aria-pressed={c.key === member.key}
+                  onClick={() => selectSource(c.key)}
+                >
+                  {nameOf(c)} · {c.problem} · {time(c.start)} · {c.state}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {member && (
+          <div className="changeNote">
+            <strong>
+              {nameOf(member)} · {member.state}
+            </strong>
+            <p>{change(member)}</p>
+            {member.transition.length > 0 && (
+              <Observations
+                member={member}
+                part="transition"
+                alert={a}
+                inspect={inspect}
+              />
+            )}
+            {member.corrections.length > 0 && (
+              <>
+                <h3>Late corrections</h3>
+                <Observations
+                  member={member}
+                  part="corrections"
+                  alert={a}
+                  inspect={inspect}
+                />
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      <h3>Trigger evidence</h3>
+      <p>
+        {signal.detector} v{signal.algorithm} · {signal.explanation}
+      </p>
       <div className="readings">
         {[
-          ["Observed", unit(a, a.observed)],
-          ["Reference", unit(a, a.baseline)],
-          ["Threshold", unit(a, a.threshold)],
-          ["Sample", a.n],
-          ["Prior settled", a.history],
-          ["Settled", pct(a.completeness)],
+          ["Observed", unit(signal, signal.observed)],
+          ["Reference", unit(signal, signal.baseline)],
+          ["Threshold", unit(signal, signal.threshold)],
+          ["Sample", signal.n],
+          ["Prior settled", signal.history],
+          ["Settled", pct(signal.completeness)],
         ].map(([k, v]) => (
           <div key={k}>
             <span>{k}</span>
@@ -799,17 +966,32 @@ function Investigation({
           </div>
         ))}
       </div>
-      <p>
-        {time(a.start)}–{time(first.end)} · available at {time(first.available)}
-        {a.first != null ? " · First window " + pct(a.first) : ""} ·{" "}
-        {subset.reduce((s, w) => s + w.reports, 0)} related reports
-      </p>
+      {member ? (
+        <>
+          <Observations
+            member={member}
+            part="trigger"
+            alert={a}
+            inspect={inspect}
+          />
+          <p className="caption">
+            {member.trigger.reduce((s, w) => s + w.reports, 0)} related reports
+            · Problem {member.problem} · Contributor v{member.version} at{" "}
+            {time(member.available)}
+          </p>
+        </>
+      ) : (
+        <p>
+          Archived replay · Only the original summary and references were
+          recorded.
+        </p>
+      )}
       <p className="warning">
         This signal warrants inspection. Difficulty, delayed verdicts and
         participation changes can all affect these measurements.
       </p>
-      <h3>Problems at the same time</h3>
-      {["A", "B", "C"].map((p) => {
+      {rows.length > 0 && <h3>Problems at trigger time</h3>}
+      {[...new Set(rows.map((w) => w.problem))].map((p) => {
         const set = rows.filter((w) => w.problem === p);
         const n = set.reduce((s, w) => s + w.settled, 0);
         return (
@@ -832,67 +1014,79 @@ function Investigation({
       >
         Supporting events <ArrowUpRight />
       </button>
-      <h3>Signal timeline</h3>
-      <ol className="trail">
-        {timeline.map((x) => (
-          <li key={x.version}>
-            {time(x.available)} · {x.state} · v{x.version}
-          </li>
-        ))}
-      </ol>
-      {a.case_id && <p>Linked incident · {a.case_id.slice(0, 8)}</p>}
-      {a.acknowledged && <p>Acknowledged</p>}
-      {a.dismissal && <p>Dismissed · {a.dismissal}</p>}
-      {data.authority === "director" &&
-        !a.dismissal &&
-        a.state !== "Withdrawn" && (
-          <div className="actionsLive">
-            {!a.acknowledged && (
-              <button onClick={() => act("acknowledge")}>Acknowledge</button>
+      {historical && (
+        <p>
+          Return to the latest revision to see current disposition and actions.
+        </p>
+      )}
+      {!historical && (
+        <>
+          {a.scope === "infrastructure" && (
+            <p>
+              Incident links use problem {a.case_problem}, where the group
+              opened.
+            </p>
+          )}
+          {a.case_id && <p>Linked incident · {a.case_id.slice(0, 8)}</p>}
+          {a.acknowledged && <p>Acknowledged</p>}
+          {a.dismissal && <p>Dismissed · {a.dismissal}</p>}
+          {data.authority === "director" &&
+            !a.dismissal &&
+            a.state !== "Withdrawn" && (
+              <div className="actionsLive">
+                {!a.acknowledged && (
+                  <button onClick={() => act("acknowledge")}>
+                    Acknowledge
+                  </button>
+                )}
+                {!a.case_id && data.problems.includes(a.case_problem) && (
+                  <button className="primary" onClick={() => act("open_case")}>
+                    Create incident
+                  </button>
+                )}
+                {!a.case_id && options.length > 0 && (
+                  <>
+                    <select
+                      aria-label="Existing incident"
+                      value={target}
+                      onChange={(e) => pick(e.target.value)}
+                    >
+                      <option value="">Select incident</option>
+                      {options.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      disabled={!target}
+                      onClick={() => act("link_alert")}
+                    >
+                      Link incident
+                    </button>
+                  </>
+                )}
+                <details>
+                  <summary>Dismiss signal</summary>
+                  <label>
+                    Dismissal rationale
+                    <textarea
+                      value={reason}
+                      maxLength={1000}
+                      onChange={(e) => explain(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    disabled={reason.trim().length < 8}
+                    onClick={() => act("dismiss_alert")}
+                  >
+                    Confirm dismissal
+                  </button>
+                </details>
+              </div>
             )}
-            {!a.case_id && data.problems.includes(a.problem) && (
-              <button className="primary" onClick={() => act("open_case")}>
-                Create incident
-              </button>
-            )}
-            {!a.case_id && options.length > 0 && (
-              <>
-                <select
-                  aria-label="Existing incident"
-                  value={target}
-                  onChange={(e) => pick(e.target.value)}
-                >
-                  <option value="">Select incident</option>
-                  {options.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
-                    </option>
-                  ))}
-                </select>
-                <button disabled={!target} onClick={() => act("link_alert")}>
-                  Link incident
-                </button>
-              </>
-            )}
-            <details>
-              <summary>Dismiss signal</summary>
-              <label>
-                Dismissal rationale
-                <textarea
-                  value={reason}
-                  maxLength={1000}
-                  onChange={(e) => explain(e.target.value)}
-                />
-              </label>
-              <button
-                disabled={reason.trim().length < 8}
-                onClick={() => act("dismiss_alert")}
-              >
-                Confirm dismissal
-              </button>
-            </details>
-          </div>
-        )}
+        </>
+      )}
     </section>
   );
 }
@@ -918,6 +1112,10 @@ function Evidence({
   if (slice.alert) {
     params.set("alert", slice.alert);
     params.set("revision", String(slice.revision));
+    if (slice.part && slice.contributor) {
+      params.set("part", slice.part);
+      params.set("contributor", slice.contributor);
+    }
   }
   const q = useQuery({
     queryKey: ["board-private", "observations", contest, params.toString()],
@@ -942,8 +1140,18 @@ function Evidence({
         <button onClick={close}>Close</button>
       </div>
       <p>
-        Problem {slice.problem} · {time(slice.bucket)} · Times in virtual
-        seconds
+        {slice.revision && (
+          <>
+            Revision {slice.revision} · {slice.part ?? "All supporting events"}{" "}
+            ·{" "}
+          </>
+        )}
+        {(!slice.alert || slice.part) && (
+          <>
+            Problem {slice.problem} · {time(slice.bucket)} ·{" "}
+          </>
+        )}
+        Times in virtual seconds
       </p>
       {!q.data || q.error ? (
         <State query={q} />

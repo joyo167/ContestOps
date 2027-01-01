@@ -293,13 +293,63 @@
   border-top: 1px solid var(--line);
 }
 .trail {
-  border-left: 2px solid var(--line);
-  padding-left: 18px;
-  font: 13px/2 var(--mono);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  padding: 0;
+  list-style: none;
+  gap: 8px;
 }
-.trail li::marker {
-  color: var(--red);
-  content: "●  ";
+.trail button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  gap: 5px;
+  padding: 12px;
+}
+.trail span,
+.sampleRow span {
+  font: 12px var(--mono);
+}
+.live .trail button[aria-pressed="true"],
+.live .contributors button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+.changeNote {
+  margin-block: 18px;
+  border-left: 3px solid var(--red);
+  padding-left: 16px;
+}
+.changeNote p {
+  margin-block: 6px 12px;
+}
+.sampleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.sampleRow button {
+  margin-left: auto;
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .trail {
+    grid-template-columns: 1fr;
+  }
+  .trail button {
+    display: flex;
+    justify-content: space-between;
+  }
+  .sampleRow strong {
+    order: 1;
+    width: 100%;
+  }
 }
 .actionsLive {
   margin-top: 16px;

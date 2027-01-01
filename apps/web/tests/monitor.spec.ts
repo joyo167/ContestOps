@@ -23,6 +23,7 @@ test("scoped replay, live data, evidence, incident and recovery", async ({
   if (await prepare.isVisible()) await prepare.click();
   else {
     await setup.click();
+    await p.getByLabel("Seed", { exact: true }).fill("41");
     await click("Restart replay");
   }
   const clock = p.locator(".clock");
@@ -102,8 +103,43 @@ test("scoped replay, live data, evidence, incident and recovery", async ({
   await expect(p.getByText(/Linked incident/)).toBeVisible();
   await click("+25 min");
   await expect(p.locator(".trail")).toContainText("Recovered");
+  const sample = p.locator(".changeNote");
+  await expect(sample).toContainText("27 WA / 68 settled · 39.7%");
+  await expect(sample).toContainText("37 WA / 90 settled · 41.1%");
   await capture("recovered");
+  await scan();
+  const revision = (version: number) =>
+    p
+      .locator(".trail button")
+      .nth(version - 1)
+      .click();
+  await revision(1);
+  await expect(sample.locator(".sampleRow")).toHaveCount(0);
+  await expect(p.locator(".sampleRow").first()).toContainText("74 WA / 78");
+  await expect(p.getByText("Dismiss signal", { exact: true })).toHaveCount(0);
+  await click("View trigger events at 20:00");
+  await expect(p.getByRole("dialog")).toContainText("Revision 1");
+  await expect(p.getByRole("dialog")).toContainText("submission");
+  await click("Close");
+  await revision(2);
+  await expect(sample.locator(".sampleRow")).toHaveCount(1);
+  await click("View transition events at 36:00");
+  await expect(p.getByRole("dialog")).toContainText("Revision 2");
+  await expect(p.getByRole("dialog")).toContainText("verdict");
+  await click("Close");
+  await p.locator(".account summary").click();
+  await click("light theme");
+  await p.locator(".account summary").click();
+  await capture("historical");
+  await scan();
+  await revision(3);
+  await capture("recovered-light");
   await p.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await capture("mobile-recovery");
+  await scan();
   await click("Overview");
   await p.getByLabel("Time range").selectOption("600");
   await expect(p.locator(".targets button").first()).toBeVisible();
@@ -122,4 +158,24 @@ test("scoped replay, live data, evidence, incident and recovery", async ({
   await p.getByLabel("Existing incident").selectOption({ index: 1 });
   await click("Link incident");
   await expect(p.getByText(/Linked incident/)).toBeVisible();
+  await p.setViewportSize({ width: 1440, height: 950 });
+  await setup.click();
+  await p.getByLabel("Seed", { exact: true }).fill("4");
+  await click("Restart replay");
+  await expect(clock).toContainText("00:00", { timeout: 15000 });
+  await click("+25 min");
+  await expect(clock).toContainText("25:00");
+  await click("+5 min");
+  await expect(clock).toContainText("30:00");
+  await click("+5 min");
+  await expect(clock).toContainText("35:00");
+  await p.locator(".signalItem").first().click();
+  await p
+    .locator(".contributors button")
+    .filter({ hasText: "Complaint surge" })
+    .click();
+  await expect(sample).toContainText("Complaint surge · Recovered");
+  await expect(p.locator(".trail button").last()).toContainText("Confirmed");
+  await capture("grouped");
+  await scan();
 });
