@@ -64,6 +64,11 @@ jobs:
           if 100 * totals["covered_lines"] < 95 * totals["num_statements"]:
               raise SystemExit("Domain line coverage below 95%")
           PY
+      - name: Check reproducible replay, handbook example and small incident evaluation
+        run: |
+          make reference
+          make replay SEED=41
+          uv run --locked python -m pytest -q tests/unit/test_intelligence.py -k "hash_and_manifest or partition_and_match"
       - name: Exercise demonstration
         run: uv run --locked python -m scripts.demo --json > /dev/null
       - name: Verify generated REST contracts, frontend tests and production build
@@ -72,7 +77,7 @@ jobs:
           git diff --exit-code -- apps/web/src/api.d.ts
           make web-test
       - name: Check private UI formatting
-        run: apps/web/node_modules/.bin/prettier --check apps/web/src/operations* apps/web/tests/operations.spec.ts
+        run: apps/web/node_modules/.bin/prettier --check apps/web/src/operations* apps/web/tests/operations.spec.ts apps/web/src/monitor.* apps/web/tests/monitor.spec.ts
       - name: Exercise isolated browser journeys
         run: |
           PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright" apps/web/node_modules/.bin/playwright install --with-deps chromium firefox webkit
