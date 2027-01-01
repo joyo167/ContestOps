@@ -1,6 +1,6 @@
 # Architecture baseline
 
-Phase 0J records the externally reviewed architecture. Phase 1 implements the [standalone Python domain](../engineering/scoring-engine.md). Phase 2 adds a [local synthetic console](../engineering/phase-2.md), [REST API](phase-2-api.md) and [PostgreSQL schema](phase-2-schema.md). Phase 3 implements [private operations and the worker](operations.md). Inference and deployment remain planned. [Decision records](../decisions/README.md) distinguish constraints, selected designs and experiments.
+Phase 0J records the externally reviewed architecture. Phase 1 implements the [standalone Python domain](../engineering/scoring-engine.md). Phase 2 adds a [local synthetic console](../engineering/phase-2.md), [REST API](phase-2-api.md) and [PostgreSQL schema](phase-2-schema.md). Phase 3 implements [private operations and the worker](operations.md). Phase 4 adds [synthetic replay and statistical monitoring](monitor.md). Inference and deployment remain planned. [Decision records](../decisions/README.md) distinguish constraints, selected designs and experiments.
 
 ## Follow one investigation
 

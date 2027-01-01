@@ -1,6 +1,6 @@
 # Console design and client architecture
 
-The [React entry point](../../apps/web/src/main.tsx) owns the responsive sidebar, contest selector, theme preference and frozen observation dialog. The local workspace has no signed-in user. A fixed observation time in UTC identifies the last source capture. The stale indicator concerns the connection to the local API.
+The [React entry point](../../apps/web/src/main.tsx) owns the responsive sidebar, contest selector, theme preference and frozen observation dialog. The public synthetic workspace has no signed-in user. A fixed observation time in UTC identifies the last source capture. The stale indicator concerns the connection to the local API.
 
 | URL within /{contest} | Investigation task |
 | --- | --- |
@@ -38,3 +38,11 @@ The final local run reported zero automated violations across 36 scans using the
 Automated checks cannot certify WCAG conformance. Review axe's incomplete contrast and semantics findings, the spoken waveform and table sequence with assistive technology, high-contrast modes, real touch ergonomics, browser zoom outside Chromium and actual Safari with VoiceOver. Continue manual checks in error and loading states.
 
 The custom workspace pass added five journeys per engine. The expanded suite passed 27 cases in each engine, including 42 axe scans in total with no reported violations under the same tags. Local Chromium captures before and after the s4 edit calculation cover both themes at 1440 × 960, 1280 × 800 and 390 × 844 under ignored `artifacts/scenarios/`. At phone width, the ID, problem, time and edited indicator share the participant cell to keep verdict controls in view. The wider impact table scrolls inside a focusable region.
+
+## Live Monitor
+
+The [private monitor](../../apps/web/src/monitor.tsx) shares the operational account, contest selector, theme, typography and responsive navigation. Open /operations with view=monitor or view=replay for the clock, view=analysis for the table, view=alerts for evidence and view=health for director-only System Health.
+
+The top strip shows the shared virtual clock, speed, delivery count and freshness. Aggregate values refer to the selected problem and intersecting two-minute windows. The latest judge and queue medians use the most recent nonempty settled sample. Hover or focus the plot for exact readings. Enter opens the source table. The metric selector switches between observed WA and its rolling reference, submission volume, report volume, judge service and queue time. Mixture counts and a numeric table supplement the charts. Heatmap hatching means missing comparison data. A plus marks a 25-point increase, even if the detector's minimum samples are unavailable.
+
+The signal rail spans the selected contest. The timeline distinguishes confirmation, recovery, withdrawal and human disposition. An active investigation shows its recorded threshold, frozen reference, evidence and cross-problem comparisons. A dashed rolling reference may differ from the frozen confirmation baseline. Controls use the existing private command channel. See the [contract](../architecture/monitor.md#postgresql-and-api) and [browser checks](../../apps/web/tests/monitor.spec.ts).

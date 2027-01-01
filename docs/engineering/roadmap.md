@@ -32,6 +32,8 @@ Version labels are planned milestones. No application release has shipped. Each 
 
 ## Phase 4 — Contest simulator and statistical anomaly detection
 
+The [implemented lab and results](phase-4.md) document the local milestone, synthetic limits and open review. Phase 5 has separate approval requirements.
+
 - **Learn** event simulation, distributions, baselines and false positives.
 - **Engineer** a synthetic event stream and explainable signals for unusual patterns. Reuse Phase 1 score simulation independently of detection.
 - **Deliver** a seeded simulator, labeled cases, detection rules and a report of misses and false alarms.
