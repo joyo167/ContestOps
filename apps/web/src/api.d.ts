@@ -514,6 +514,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ops/{contest}/monitor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monitor */
+        get: operations["monitor_api_ops__contest__monitor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/{contest}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observations */
+        get: operations["observations_api_ops__contest__observations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -528,6 +562,53 @@ export interface components {
             authority: string;
             /** Problems */
             problems: string[];
+        };
+        /** Alert */
+        Alert: {
+            /** Key */
+            key: string;
+            /** Detector */
+            detector: string;
+            /** Algorithm */
+            algorithm: string;
+            /** Problem */
+            problem: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Available */
+            available: number;
+            /** Observed */
+            observed: number;
+            /** Baseline */
+            baseline: number;
+            /** Threshold */
+            threshold: number;
+            /** N */
+            n: number;
+            /** History */
+            history: number;
+            /** Completeness */
+            completeness: number;
+            /** State */
+            state: string;
+            /** Version */
+            version: number;
+            /** Severity */
+            severity: string;
+            /** Explanation */
+            explanation: string;
+            /** First */
+            first: number | null;
+            /** Scope */
+            scope: string;
+            /** Acknowledged */
+            acknowledged: boolean;
+            /** Dismissal */
+            dismissal: string | null;
+            /** Case Id */
+            case_id: string | null;
         };
         /** Board */
         Board: {
@@ -890,6 +971,94 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** Monitor */
+        Monitor: {
+            /** Run */
+            run?: string | null;
+            /**
+             * Status
+             * @default Empty
+             */
+            status: string;
+            /**
+             * Clock
+             * @default 0
+             */
+            clock: number;
+            /** Last */
+            last?: number | null;
+            /**
+             * Speed
+             * @default 30
+             */
+            speed: number;
+            /**
+             * Seed
+             * @default 41
+             */
+            seed: number;
+            /**
+             * Population
+             * @default 1000
+             */
+            population: number;
+            /**
+             * Windows
+             * @default []
+             */
+            windows: components["schemas"]["MonitorWindow"][];
+            /**
+             * Alerts
+             * @default []
+             */
+            alerts: components["schemas"]["Alert"][];
+            /**
+             * Delivered
+             * @default 0
+             */
+            delivered: number;
+        };
+        /** MonitorWindow */
+        MonitorWindow: {
+            /** Problem */
+            problem: string;
+            /** Start */
+            start: number;
+            /** Available */
+            available: number;
+            /** Total */
+            total: number;
+            /** Settled */
+            settled: number;
+            /** Wa */
+            wa: number;
+            /** Pending */
+            pending: number;
+            /** Reports */
+            reports: number;
+            /** Reporters */
+            reporters: number;
+            /** People */
+            people: number;
+            /** Latency */
+            latency: number | null;
+            /** P95 */
+            p95: number | null;
+            /** Queue */
+            queue: number | null;
+            /** Wrong */
+            wrong: number | null;
+            /** Baseline */
+            baseline: number | null;
+            /** History */
+            history: number;
+            /** Peers */
+            peers: number;
+            /** Version */
+            version: number;
+            /** Final */
+            final: boolean;
+        };
         /** Note */
         Note: {
             /**
@@ -899,6 +1068,60 @@ export interface components {
             created: string;
             /** Message */
             message: string;
+        };
+        /**
+         * Observation
+         * @description Public replay fields. No evaluation metadata.
+         */
+        Observation: {
+            /** Contest */
+            contest: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Attempt */
+            attempt: string;
+            /** Person */
+            person: string;
+            /** Problem */
+            problem: string;
+            /** Submitted */
+            submitted: number;
+            /** Occurred */
+            occurred: number;
+            /** Arrived */
+            arrived: number;
+            /**
+             * Statement
+             * @default 1
+             */
+            statement: number;
+            /**
+             * Revision
+             * @default 0
+             */
+            revision: number;
+            /**
+             * Verdict
+             * @default
+             */
+            verdict: string;
+            /**
+             * Queue
+             * @default 0
+             */
+            queue: number;
+            /**
+             * Latency
+             * @default 0
+             */
+            latency: number;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
         };
         /** Override */
         Override: {
@@ -958,6 +1181,27 @@ export interface components {
             charged: string[];
             /** Penalty */
             penalty: number;
+        };
+        /** Playback */
+        Playback: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "play" | "pause" | "step" | "speed" | "advance";
+            /** Run */
+            run: string;
+            /**
+             * Speed
+             * @default 30
+             * @enum {integer}
+             */
+            speed: 1 | 5 | 10 | 30 | 60;
+            /**
+             * Seconds
+             * @default 120
+             */
+            seconds: number;
         };
         /** Preview */
         Preview: {
@@ -1082,6 +1326,27 @@ export interface components {
             verdict: string;
             /** Revision */
             revision: number;
+        };
+        /** Replay */
+        Replay: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "replay";
+            /**
+             * Seed
+             * @default 41
+             */
+            seed: number;
+            /**
+             * Population
+             * @default 1000
+             * @enum {integer}
+             */
+            population: 40 | 100 | 1000;
+            /** Previous */
+            previous?: string | null;
         };
         /** Report */
         Report: {
@@ -1291,6 +1556,24 @@ export interface components {
             source: string;
             /** Ambiguous */
             ambiguous: boolean;
+        };
+        /** Triage */
+        Triage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "acknowledge" | "dismiss_alert" | "link_alert" | "open_case";
+            /** Run */
+            run: string;
+            /** Alert */
+            alert: string;
+            /** Revision */
+            revision: number;
+            /** Target */
+            target?: string | null;
+            /** Rationale */
+            rationale?: string | null;
         };
         /** Trial */
         Trial: {
@@ -3045,7 +3328,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Complaint-Input"] | components["schemas"]["Create"] | components["schemas"]["Edit"] | components["schemas"]["Investigate"] | components["schemas"]["Propose"] | components["schemas"]["Trial"] | components["schemas"]["Decide"] | components["schemas"]["Import"] | components["schemas"]["Retry"] | components["schemas"]["Publish"];
+                "application/json": components["schemas"]["Complaint-Input"] | components["schemas"]["Create"] | components["schemas"]["Edit"] | components["schemas"]["Investigate"] | components["schemas"]["Propose"] | components["schemas"]["Trial"] | components["schemas"]["Decide"] | components["schemas"]["Import"] | components["schemas"]["Retry"] | components["schemas"]["Replay"] | components["schemas"]["Playback"] | components["schemas"]["Triage"] | components["schemas"]["Publish"];
             };
         };
         responses: {
@@ -3160,6 +3443,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Workspace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    monitor_api_ops__contest__monitor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Monitor"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    observations_api_ops__contest__observations_get: {
+        parameters: {
+            query: {
+                run: string;
+                problem: string;
+                bucket: number;
+                alert?: string | null;
+                revision?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                contest: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Observation"][];
                 };
             };
             /** @description Validation Error */

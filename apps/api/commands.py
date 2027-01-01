@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from apps.worker.queue import enqueue, notify
 
 from .auth import authenticate, digest
+from .monitor import Playback, Replay, Triage, control
 from .schemas import Override
 from .store import Record, Store, check, uid
 
@@ -108,6 +109,9 @@ type Command = Annotated[
     | Decide
     | Import
     | Retry
+    | Replay
+    | Playback
+    | Triage
     | Publish,
     Field(discriminator="action"),
 ]
@@ -404,6 +408,8 @@ def perform(
             b.description,
         )
         enqueue(s, c, u, "complaint", key)
+    elif isinstance(b, (Replay, Playback, Triage)):
+        key, job, case = control(s, c, u, key, b, details)
     elif isinstance(b, Create):
         check(s.find("SELECT 1 FROM problems WHERE contest=%s AND problem=%s", c, b.problem))
         case = s.one(

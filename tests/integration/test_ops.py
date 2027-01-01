@@ -401,3 +401,63 @@ def test_stale_and_revoked(users: Users, repo: Repository) -> None:
     for action in ("approve", "reject"):
         send(users["director"], dict(b, action=action), code=409)
     assert not repo.rows("SELECT * FROM decisions WHERE review=%s", b["review"])
+
+
+def test_monitor_clock_and_authority(
+    users: Users, repo: Repository, client: TestClient
+) -> None:
+    url = BASE + "/monitor"
+    d = users["director"]
+    assert client.get(url).status_code == 401
+    for user in ("ada", "setter"):
+        assert users[user].get(url).status_code == 403
+    send(users["reviewer"], dict(action="replay"), code=403)
+    initial = send(d, dict(action="replay"), code=202)
+    drain(repo)
+    run = initial["id"]
+
+    def read() -> Record:
+        response = users["reviewer"].get(url)
+        assert response.status_code == 200
+        assert all(
+            x not in response.text
+            for x in ("truth", "scenario", "onset", "cause", "affected", "expected_response")
+        )
+        return dict(response.json())
+
+    assert read()["status"] == "Paused" and read()["delivered"] == 0
+    send(d, dict(action="step", run=run))
+    assert read()["delivered"] == 1
+    body = dict(run=run, alert="handbook-C-1200", revision=1, action="open_case")
+    send(d, body, code=404)
+    params = dict(run=run, problem="C", bucket=1200, alert=body["alert"])
+    raw = BASE + "/observations"
+    assert d.get(raw, params=params).status_code == 404
+    assert users["ada"].get(raw, params=params).status_code == 403
+    send(d, dict(action="advance", run=run, seconds=1500))
+    a = read()["alerts"][0]
+    assert a["state"] == "Confirmed" and a["available"] == 1470
+    evidence = d.get(raw, params=params).json()
+    assert evidence and all(e["arrived"] <= 1470 for e in evidence)
+    send(users["reviewer"], body, code=403)
+    send(d, dict(body, action="acknowledge"))
+    key = uuid4().hex
+    first = send(d, body, key)
+    assert send(d, body, key) == first
+    send(d, body, code=409)
+    assert read()["alerts"][0]["case_id"] == first["id"]
+    assert len(repo.rows("SELECT * FROM alert_links WHERE run=%s", run)) == 1
+    assert (
+        len(
+            repo.rows(
+                "SELECT * FROM audit WHERE action='open_case' AND resource=%s", first["id"]
+            )
+        )
+        == 1
+    )
+    send(d, dict(action="advance", run=run, seconds=1100))
+    assert read()["alerts"][-1]["state"] == "Recovered"
+    send(d, dict(body, action="dismiss_alert", rationale="Earlier reading"), code=409)
+    send(d, dict(body, action="dismiss_alert", revision=3, rationale="Resolved in the replay"))
+    assert read()["alerts"][0]["dismissal"]
+    assert not repo.rows("SELECT 1 FROM decisions WHERE review=%s", run)
