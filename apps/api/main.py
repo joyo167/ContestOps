@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException
 from database.config import dsn
 from packages.domain.models import ValidationError
 
+from . import auth, commands, workspace
 from .repository import Fault
 from .routes import router
 
@@ -37,8 +38,11 @@ def create_app(connection: str | None = None) -> FastAPI:
             app.state.pool = pool
             yield
 
-    app = FastAPI(title="ContestOps • synthetic console", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="ContestOps • synthetic console", version="0.2.0", lifespan=lifespan)
     app.include_router(router)
+    app.include_router(auth.router)
+    app.include_router(commands.router)
+    app.include_router(workspace.router)
 
     def failure(request: Request, status: int, code: str, message: str) -> JSONResponse:
         return JSONResponse(
@@ -104,9 +108,10 @@ def create_app(connection: str | None = None) -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://127.0.0.1:5173", "http://127.0.0.1:5174"],
+        allow_origins=auth.ORIGINS,
+        allow_credentials=True,
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "X-CSRF", "Idempotency-Key"],
         expose_headers=["X-Request-ID"],
     )
     return app

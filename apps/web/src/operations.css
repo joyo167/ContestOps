@@ -1,0 +1,342 @@
+.ops {
+  --op-width: 1240px;
+  overflow-wrap: anywhere;
+}
+.ops :is(header, nav) {
+  padding-inline: max(20px, calc((100vw - var(--op-width)) / 2));
+  background: var(--card);
+}
+.ops header {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.ops nav {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.ops nav button {
+  background: none;
+  min-height: 52px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 0 4px;
+  color: var(--muted);
+}
+.ops nav button[aria-current] {
+  font-weight: 640;
+  color: var(--ink);
+  border-color: var(--red);
+}
+.ops main {
+  max-width: calc(var(--op-width) + 40px);
+  padding: 34px 20px;
+}
+.opsBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  letter-spacing: -1px;
+}
+.ops details.account {
+  margin-left: auto;
+  position: relative;
+  padding: 0;
+  border: 0;
+}
+.ops .account > div {
+  position: absolute;
+  right: 0;
+  z-index: 6;
+  width: 225px;
+  max-width: 90vw;
+  display: grid;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 9px;
+}
+.ops fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.ops .opGrid,
+.gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.ops .opform {
+  margin-block: 20px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ops label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.ops :is(input, textarea) {
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--card);
+  font: inherit;
+  min-width: 0;
+  resize: vertical;
+  width: 100%;
+}
+.ops :is(input, textarea):focus-visible {
+  outline: 2px solid var(--red) !important;
+  outline-offset: 2px;
+}
+.ops .tools input {
+  flex: 1;
+  min-width: min(230px, 100%);
+}
+.ops .tools {
+  margin-block: 8px;
+  gap: 12px;
+}
+.ops .tools h2 {
+  margin-right: auto;
+}
+.ops summary {
+  cursor: pointer;
+  padding: 9px 0;
+  min-height: 38px;
+}
+.ops details,
+.ops article + article {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.ops h3 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+  margin: 6px 0;
+}
+.ops pre {
+  white-space: pre-wrap;
+  background: var(--paper);
+  padding: 12px;
+}
+.ops .opList {
+  padding: 0;
+}
+.ops .opList button {
+  width: 100%;
+  min-height: 75px;
+  justify-content: flex-start;
+  padding: 16px 24px;
+  text-align: left;
+  font-size: 14px;
+  gap: 22px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.ops .opList strong {
+  margin-right: auto;
+  font-size: 16px;
+}
+.ops .opList small {
+  display: block;
+  margin-top: 6px;
+}
+.ops .opMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+  gap: 16px;
+}
+.ops .opMetrics b {
+  display: block;
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+.opNotice {
+  background: var(--rail);
+  padding: 14px;
+  border-left: 3px solid var(--green);
+  margin-bottom: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.opNotice.warning {
+  border-color: var(--red);
+}
+.entrance {
+  max-width: 1100px;
+}
+.gate {
+  margin: clamp(40px, 12vh, 180px) auto;
+  align-items: center;
+}
+.gate h1 {
+  font-size: clamp(48px, 6vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  margin: 22px 0;
+}
+.gate p {
+  max-width: 410px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.gate a {
+  margin-top: 12px;
+}
+.ops .themes {
+  max-width: 180px;
+}
+.ops .gate section {
+  padding: clamp(20px, 3vw, 40px);
+}
+.bottom > a {
+  font-size: 13px;
+  min-height: 40px;
+  margin-bottom: 8px;
+}
+.collapsed .bottom > a span {
+  display: none;
+}
+@media (max-width: 800px) {
+  .ops .opGrid,
+  .gate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops header {
+    height: auto;
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .ops header select {
+    order: 3;
+    width: 100%;
+    max-width: none;
+  }
+  .ops nav {
+    gap: 6px 14px;
+    padding-block: 8px;
+  }
+  .ops nav button {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .ops nav button svg {
+    display: none;
+  }
+  .ops .opList button {
+    padding: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ops :is(.tools, summary) {
+    flex-wrap: wrap;
+  }
+  .ops .tools > * {
+    max-width: 100%;
+  }
+  .ops .sectionTitle {
+    align-items: flex-start;
+  }
+  .ops .tools input {
+    width: 100%;
+  }
+  .ops main {
+    padding: 22px 14px;
+  }
+  .opsBrand {
+    font-size: 16px;
+  }
+  .ops .account summary {
+    font-size: 12px;
+  }
+  .gate {
+    margin: 24px auto;
+  }
+}
+.ops .instrument {
+  margin-block: 18px;
+  background: var(--paper);
+  border: 0;
+}
+.ops .wave {
+  max-width: 750px;
+  margin-inline: auto;
+}
+.ops details:not(.account) {
+  padding-block: 2px;
+}
+.ops details summary small {
+  display: inline-block;
+  margin-right: 12px;
+}
+.ops details summary strong {
+  font:
+    600 14px Inter,
+    sans-serif;
+  color: var(--ink);
+}
+.ops .opList small,
+.ops details summary small {
+  letter-spacing: 0;
+}
+.ops .opList button:last-child {
+  border-bottom: 0;
+}
+.ops .opList button:hover {
+  background: var(--rail);
+}
+.ops .opList button:focus-visible {
+  outline-offset: -3px;
+}
+.ops .tools:first-child {
+  margin-top: 0;
+}
+.ops .opform .primary {
+  justify-self: start;
+}
+.ops .gate .primary {
+  justify-self: stretch;
+}
+@media (min-width: 900px) {
+  .ops .opGrid > .stack + section {
+    position: sticky;
+    top: 20px;
+  }
+  .ops .instrument {
+    display: grid;
+    grid-template-columns: minmax(0, 2.5fr) minmax(240px, 1fr);
+    column-gap: 32px;
+    align-items: center;
+  }
+  .ops .instrument > .sectionTitle {
+    grid-column: 1/-1;
+  }
+  .ops .wave {
+    grid-row: 2/4;
+    width: 100%;
+  }
+  .ops .readout {
+    align-self: end;
+    background: var(--card);
+  }
+  .ops .instrument details {
+    align-self: start;
+  }
+}

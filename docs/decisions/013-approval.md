@@ -40,7 +40,7 @@ Stale evidence, duplicate approval and failed dispatch require conflict handling
 
 ## Evidence
 
-The [review sequence](../architecture/data-flow.md#score-simulation-and-human-approval) identifies race points. Concurrency tests are pending.
+The [review sequence](../architecture/data-flow.md#score-simulation-and-human-approval) identifies race points. The [Phase 3 transaction](../architecture/operations.md#simulation-and-decision) and [concurrency tests](../../tests/integration/test_ops.py) cover conflicts, revocation, stale input, response replay and rollback.
 
 ## Conditions for reconsideration
 

@@ -1,4 +1,4 @@
-"""Run both loopback servers in the foreground with coordinated shutdown."""
+"""Run the loopback servers and private worker in the foreground with coordinated shutdown."""
 
 import os
 import signal
@@ -23,7 +23,7 @@ def stop() -> None:
         if "-m scripts.console" not in command.stdout:
             raise SystemExit("PID belongs to a different process")
         os.kill(pid, signal.SIGTERM)
-        for _ in range(100):
+        for _ in range(240):
             if not PID.exists():
                 return
             time.sleep(0.1)
@@ -41,8 +41,12 @@ def serve() -> None:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     children: list[subprocess.Popen[bytes]] = []
     try:
-        for command in ("api", "web"):
-            children.append(subprocess.Popen(["make", command], start_new_session=True))
+        for command in (
+            ["make", "api"],
+            ["make", "web"],
+            [sys.executable, "-m", "apps.worker.main"],
+        ):
+            children.append(subprocess.Popen(command, start_new_session=True))
         while all(child.poll() is None for child in children):
             time.sleep(0.4)
         raise SystemExit("Server stopped unexpectedly")
@@ -52,7 +56,9 @@ def serve() -> None:
         for child in children:
             if child.poll() is None:
                 os.killpg(child.pid, signal.SIGTERM)
-                child.wait(timeout=6)
+        deadline = time.monotonic() + 20
+        for child in children:
+            child.wait(timeout=max(0.1, deadline - time.monotonic()))
         PID.unlink(missing_ok=True)
 
 

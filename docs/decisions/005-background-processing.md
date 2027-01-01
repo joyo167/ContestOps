@@ -40,7 +40,7 @@ A crash after work but before acknowledgement may cause replay. Test crash recov
 
 ## Evidence
 
-The [reliability requirements](../product/requirements.md) describe the intended behavior. Throughput and lock contention are unknown.
+The [reliability requirements](../product/requirements.md) describe the intended behavior. The [worker suite](../../tests/integration/test_recovery.py) verifies lease and replay behavior. Sustained throughput and lock contention remain unmeasured.
 
 ## Conditions for reconsideration
 

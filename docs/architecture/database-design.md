@@ -1,6 +1,6 @@
 # Database design
 
-Conceptual PostgreSQL model only. Use Psycopg 3 with bounded connection pools per process and explicit versioned SQL migrations when persistence is authorized. The [Phase 2 schema](phase-2-schema.md) implements the evidence and private simulation subset.
+The conceptual model below guides the [implemented Phase 3 schema](operations.md#schema-and-write-boundary). Use Psycopg 3 with bounded connection pools per process and explicit versioned SQL migrations when persistence is authorized. The [Phase 2 schema](phase-2-schema.md) implements the evidence and private simulation subset.
 
 ## Evidence and review relationships
 

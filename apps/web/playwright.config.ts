@@ -15,6 +15,13 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: ".venv/bin/python -m apps.worker.main",
+      cwd: "../..",
+      env: { CONTESTOPS_DB: "contestops_test" },
+      wait: { stdout: /Worker ready/ },
+      gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
+    },
+    {
       command:
         "../../.venv/bin/python -m uvicorn apps.api.main:app --app-dir ../.. --host 127.0.0.1 --port 8174 --no-access-log",
       env: { CONTESTOPS_DB: "contestops_test" },

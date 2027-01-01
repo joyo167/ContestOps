@@ -1,6 +1,6 @@
 # REST contracts and investigation flow
 
-These are design contracts for future interfaces. For private requests, derive the actor from the authenticated session and enforce the [permissions matrix](../product/requirements.md#permissions-matrix) on every operation and resource. Validate request and response shapes with Pydantic. Public visitors may read only a separate sanitized synthetic demonstration.
+See the [implemented private REST resources](operations.md#rest-resources) for the local subset of these design contracts. For private requests, derive the actor from the authenticated session and enforce the [permissions matrix](../product/requirements.md#permissions-matrix) on every operation and resource. Validate request and response shapes with Pydantic. Public visitors may read only a separate sanitized synthetic demonstration.
 
 ## Complaint ingestion
 

@@ -58,7 +58,10 @@ def normalize(data: object) -> tuple[Export, Snapshot]:
 
 
 def ingest(db: psycopg.Connection, data: object) -> Snapshot:
-    batch, s = normalize(data)
+    return persist(db, *normalize(data))
+
+
+def persist(db: psycopg.Connection, batch: Export, s: Snapshot) -> Snapshot:
     c = s.contest.id
     digest = hashlib.sha256(batch.model_dump_json().encode()).hexdigest()
     meta = (batch.title, s.contest.clock.start, batch.minutes)

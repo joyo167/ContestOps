@@ -12,7 +12,15 @@ router = APIRouter(
 )
 
 
+def demo(contest: str) -> bool:
+    return contest in {"synthetic-1", "practice", "regional"} or (
+        contest.startswith("boundary-") and contest[9:].isdigit()
+    )
+
+
 def repository(request: Request) -> Repository:
+    if "contest" in request.path_params and not demo(request.path_params["contest"]):
+        raise Fault(404, "not_found", "Unknown demo contest.")
     return Repository(request.app.state.pool)
 
 
@@ -42,7 +50,7 @@ def ready(repo: Repo) -> m.Health:
 
 @router.get("/contests")
 def contests(repo: Repo) -> list[m.Contest]:
-    return repo.contests()
+    return [c for c in repo.contests() if demo(c.contest)]
 
 
 base = "/contests/{contest}"

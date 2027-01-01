@@ -39,7 +39,12 @@ def isolated() -> Iterator[str]:
 @pytest.fixture(scope="module")
 def repo(isolated: str) -> Iterator[Repository]:
     with psycopg.connect(isolated, autocommit=True) as db:
-        expected = ["001_evidence.sql", "002_bind_evidence.sql"]
+        expected = [
+            "001_evidence.sql",
+            "002_bind_evidence.sql",
+            "003_operations.sql",
+            "004_review_integrity.sql",
+        ]
         assert migrate(db, status=True) == expected
         assert migrate(db) == expected
         assert not migrate(db)

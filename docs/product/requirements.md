@@ -1,6 +1,6 @@
 # Product requirements
 
-**Phase 0J design baseline after external architecture review.** The [vision](vision.md) describes the investigation path. The initial data source is synthetic. [Phase 2 checks](../engineering/phase-2.md) cover the local synthetic subset. Identity and review permissions remain planned. Later capabilities need their own phase approval.
+**Phase 0J design baseline after external architecture review.** The [vision](vision.md) describes the investigation path. The initial data source is synthetic. [Phase 2 checks](../engineering/phase-2.md) cover the local synthetic subset. The [private v0.2 workspace](../architecture/operations.md) enforces local identity and review permissions. Later capabilities need their own phase approval.
 
 ## Permissions matrix
 
@@ -8,10 +8,10 @@ Permissions are contest-specific and checked on the server for each action and r
 
 | Role | Information access | Permitted actions | Approve or reject a private simulation? |
 | --- | --- | --- | --- |
-| Participant | Own complaint receipts and approved public information only | Submit private complaints | No |
-| Problem setter | Authorized evidence for assigned problems only | Investigate assigned problems and propose simulation corrections | No, the setter role grants neither action |
+| Participant | Own complaint receipts and approved public information only | Submit private complaints and select their own submission | No |
+| Problem setter | Authorized evidence for assigned problems only | Prepare assigned case evidence, propose a complete fixture, request simulation and submit for review | No, the setter role grants neither action |
 | Reviewer | Authorized evidence, investigation history and decision history | Inspect and reconstruct cases read-only | No |
-| Contest director | Authorized evidence, candidate results and versions needed for the decision in their contest | Record a reasoned decision on an eligible private simulation | Yes, subject to all checks below |
+| Contest director | Authorized evidence, candidate results and versions needed for the decision in their contest | Manage cases, links, assignments, approved updates and failed job retries. Request evidence or record a reasoned decision on an eligible private simulation | Yes, subject to all checks below |
 | AI agent | Authorized evidence within the caller's scope and tool allowlist | Retrieve, investigate, summarize and recommend. Never publish or modify standings. | No |
 | Public visitor | Sanitized synthetic demonstration data only | View the demonstration | No |
 
