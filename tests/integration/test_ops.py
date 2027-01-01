@@ -209,6 +209,7 @@ def test_decision_atomicity(users: Users, repo: Repository) -> None:
     for actor in ("reviewer", "setter", "ada"):
         send(users[actor], b, code=403)
     send(d, dict(b, rationale=" "), code=422)
+    send(d, dict(b, rationale=".........."), code=422)
     send(d, dict(b, expected_active="wrong"), code=409)
     key = uuid4().hex
     with repo.pool.connection() as db:
@@ -292,10 +293,33 @@ def test_more_and_rejection(users: Users, repo: Repository) -> None:
     assert not repo.rows("SELECT 1 FROM decisions WHERE review=%s", b["review"])
     b = pending(users, repo)
     send(users["director"], dict(b, action="reject"))
-    assert (
-        repo.rows("SELECT review FROM active_reviews WHERE contest=%s", C)[0]["review"]
-        == b["expected_active"]
-    )
+    active = repo.rows("SELECT review FROM active_reviews WHERE contest=%s", C)
+    assert (active[0]["review"] if active else None) == b["expected_active"]
+
+
+def test_review_storage_guards(users: Users, repo: Repository) -> None:
+    b = pending(users, repo)
+    with repo.pool.connection() as db:
+        with pytest.raises(psycopg.errors.CheckViolation):
+            db.execute("UPDATE reviews SET result='{}'::jsonb WHERE id=%s", (b["review"],))
+        with pytest.raises(psycopg.errors.CheckViolation):
+            db.execute(
+                "INSERT INTO active_reviews VALUES(%s,'C',%s) ON CONFLICT(contest,problem) DO UPDATE SET review=excluded.review",
+                (C, b["review"]),
+            )
+        assert not db.execute(
+            "SELECT 1 FROM decisions WHERE review=%s", (b["review"],)
+        ).fetchone()
+    send(users["director"], b)
+    drain(repo)
+    assert view(users["setter"])["inbox"]
+    with repo.pool.connection() as db:
+        db.execute("DELETE FROM assignments WHERE contest=%s AND login='setter'", (C,))
+        try:
+            setter = view(users["setter"])
+            assert not setter["cases"] and not setter["files"] and not setter["inbox"]
+        finally:
+            db.execute("INSERT INTO assignments VALUES(%s,'setter','C')", (C,))
 
 
 def test_import(users: Users, repo: Repository) -> None:
@@ -303,6 +327,65 @@ def test_import(users: Users, repo: Repository) -> None:
     op = send(d, dict(action="import"), code=202)
     drain(repo)
     assert d.get(op["status_url"]).json()["status"] == "Completed"
+
+
+def test_group_history_and_updates(users: Users, repo: Repository) -> None:
+    d = users["director"]
+    key = send(d, CREATE)["id"]
+    report = send(users["ada"], REPORT)["id"]
+    second = send(users["ben"], REPORT)["id"]
+
+    def edit(version: int, action: str, value: str, reason: str = "", code: int = 201) -> None:
+        send(
+            d,
+            dict(case_id=key, version=version, action=action, value=value, rationale=reason),
+            code=code,
+        )
+
+    edit(1, "link", report)
+    edit(2, "link", second)
+    edit(3, "unlink", report)
+    assert repo.rows("SELECT receipt FROM groupings WHERE case_id=%s", key) == [
+        dict(receipt=second)
+    ]
+    edit(4, "severity", "Low")
+    edit(4, "note", "An internal staff note")
+    edit(4, "transition", "Resolved", code=409)
+    edit(4, "transition", "Dismissed")
+    edit(5, "transition", "Reopened", code=422)
+    edit(5, "transition", "Reopened", "Fresh trace supplied")
+    assert repo.rows("SELECT state FROM cases WHERE id=%s", key) == [dict(state="Reopened")]
+    send(d, dict(action="update", message="We are checking problem C."))
+    participant = view(users["ada"])
+    assert participant["updates"] and "internal staff note" not in str(participant)
+    assert any(
+        x["case_id"] == key and x["action"] == "note"
+        for x in view(users["reviewer"])["history"]
+    )
+
+
+def test_supersession_and_controlled_replay(users: Users, repo: Repository) -> None:
+    d = users["director"]
+    scope = opened(users)
+    op = send(users["setter"], dict(action="investigate", **scope))
+    send(d, dict(action="transition", value="Awaiting evidence", **scope))
+    drain(repo)
+    assert d.get(op["status_url"]).json()["status"] == "Superseded"
+    assert not repo.rows("SELECT * FROM evidence_versions WHERE id=%s", op["id"])
+    job = send(d, dict(action="import"))["job"]
+    with repo.pool.connection() as db:
+        db.execute(
+            "UPDATE jobs SET state='Failed',attempts=budget,finished=now() WHERE id=%s", (job,)
+        )
+    retry = dict(action="retry", job=job)
+    send(users["reviewer"], retry, code=403)
+    send(d, retry, code=202)
+    drain(repo)
+    assert repo.rows("SELECT state FROM jobs WHERE id=%s", job) == [dict(state="Completed")]
+    assert repo.rows("SELECT actor FROM audit WHERE resource=%s AND action='retry'", job) == [
+        dict(actor="director")
+    ]
+    send(d, retry, code=409)
 
 
 def test_stale_and_revoked(users: Users, repo: Repository) -> None:

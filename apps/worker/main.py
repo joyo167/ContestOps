@@ -4,7 +4,9 @@ import json
 import os
 import signal
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from types import FrameType
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -128,8 +130,7 @@ def commit(s: Store, j: Record, out: Record) -> None:
     output: Record = {}
     if kind == "notification":
         s.execute(
-            """INSERT INTO inbox(contest,event) SELECT contest,event FROM outbox
-            WHERE contest=%s AND event=%s ON CONFLICT DO NOTHING""",
+            "INSERT INTO inbox(contest,event) VALUES(%s,%s) ON CONFLICT DO NOTHING",
             c,
             key,
         )
@@ -194,19 +195,22 @@ def commit(s: Store, j: Record, out: Record) -> None:
     q.end(s, j, "Completed", output=output)
 
 
-def renew(pool: ConnectionPool, j: Record, done: threading.Event) -> None:
+def renew(pool: ConnectionPool, j: Record, done: threading.Event, worker: str) -> None:
     while not done.wait(q.BEAT):
         try:
             with pool.connection() as db:
                 if not q.heartbeat(Store(db), j):
                     return
+                db.execute(
+                    "UPDATE workers SET heartbeat=clock_timestamp() WHERE id=%s", (worker,)
+                )
         except (psycopg.Error, PoolTimeout):
             return
 
 
-def process(repo: Repository, j: Record) -> None:
+def process(repo: Repository, j: Record, worker: str = "") -> None:
     done = threading.Event()
-    beat = threading.Thread(target=renew, args=(repo.pool, j, done), daemon=True)
+    beat = threading.Thread(target=renew, args=(repo.pool, j, done, worker), daemon=True)
     beat.start()
     try:
         try:
@@ -252,7 +256,7 @@ def tick(repo: Repository, worker: str) -> bool:
         ),
         flush=True,
     )
-    process(repo, j)
+    process(repo, j, worker)
     return True
 
 
@@ -282,8 +286,15 @@ def main() -> None:
     if not 1 <= concurrency <= 4:
         raise ValueError("Use 1-4 workers")
     stop = threading.Event()
+    # A signal can interrupt Event.wait while its non-reentrant lock is held.
+    closing = False
+
+    def shutdown(signum: int, frame: FrameType | None) -> None:
+        nonlocal closing
+        closing = True
+
     for sig in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(sig, lambda *_: stop.set())
+        signal.signal(sig, shutdown)
     with (
         ConnectionPool(
             dsn(),
@@ -296,9 +307,9 @@ def main() -> None:
     ):
         print("Worker ready", flush=True)
         futures = [executor.submit(run, Repository(pool), stop) for _ in range(concurrency)]
-        while not stop.wait(0.5):
-            if any(f.done() for f in futures):
-                stop.set()
+        while not closing and not any(f.done() for f in futures):
+            time.sleep(0.15)
+        stop.set()
         for f in futures:
             f.result()
 

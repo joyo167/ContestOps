@@ -47,16 +47,19 @@ def enqueue(
     return job
 
 
-def notify(s: Store, c: str, actor: str, recipient: str, message: str) -> None:
+def notify(
+    s: Store, c: str, actor: str, recipient: str, message: str, case_id: str | None = None
+) -> None:
     event = uid()
     job = enqueue(s, c, actor, "notification", event)
     s.execute(
-        "INSERT INTO outbox(contest,event,recipient,message,job) VALUES(%s,%s,%s,%s,%s)",
+        "INSERT INTO outbox(contest,event,recipient,message,job,case_id) VALUES(%s,%s,%s,%s,%s,%s)",
         c,
         event,
         recipient,
         message,
         job,
+        case_id,
     )
 
 

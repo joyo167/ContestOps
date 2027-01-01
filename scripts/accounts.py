@@ -37,11 +37,11 @@ def provision(db: psycopg.Connection, passwords: dict[str, str]) -> None:
             if contest == "regional" and name not in ("director", "setter"):
                 continue
             participant = name.title() if role == "participant" else None
-            db.execute(
+            created = db.execute(
                 "INSERT INTO memberships(contest,login,authority,participant) VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                 (contest, name, role, participant),
             )
-            if role == "setter":
+            if created.rowcount and role == "setter":
                 db.execute(
                     "INSERT INTO assignments VALUES(%s,%s,'C') ON CONFLICT DO NOTHING",
                     (contest, name),

@@ -23,7 +23,7 @@ def test_populated_phase_two_copy(isolated: str, tmp_path: Path) -> None:
             original = repo.freeze(repo.contest("synthetic-1"))
             runs = db.execute("SELECT * FROM runs ORDER BY contest,proposal").fetchall()
             assert len(runs) == 2
-            assert migrate(db) == ["003_operations.sql"]
+            assert migrate(db) == ["003_operations.sql", "004_review_integrity.sql"]
             assert not migrate(db)
             assert repo.freeze(repo.contest("synthetic-1")).id == original.id
             assert db.execute("SELECT * FROM runs ORDER BY contest,proposal").fetchall() == runs

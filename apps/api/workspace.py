@@ -214,9 +214,17 @@ def workspace(request: Request, contest: str) -> Workspace:
                 Note(**x)
                 for x in s.all(
                     """SELECT message,delivered created FROM inbox JOIN outbox USING(contest,event)
-              WHERE contest=%s AND recipient=%s ORDER BY delivered DESC""",
+              WHERE contest=%s AND recipient=%s AND (
+              (%s='participant' AND case_id IS NULL AND EXISTS(SELECT 1 FROM jobs j
+                WHERE j.contest=outbox.contest AND j.id=outbox.job AND j.actor=outbox.recipient)) OR
+              (%s='setter' AND EXISTS(SELECT 1 FROM cases k JOIN assignments a ON
+                (a.contest,a.login,a.problem)=(k.contest,k.setter,k.problem)
+                WHERE k.contest=outbox.contest AND k.id=outbox.case_id AND k.setter=outbox.recipient)))
+              ORDER BY delivered DESC""",
                     c,
                     u,
+                    role,
+                    role,
                 )
             ],
         )

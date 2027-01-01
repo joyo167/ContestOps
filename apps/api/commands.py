@@ -55,7 +55,7 @@ class Scoped(Input):
 class Edit(Scoped):
     action: Literal["link", "unlink", "assign", "attach", "transition", "severity", "note"]
     value: str = Field(min_length=1, max_length=1500)
-    rationale: str | None = None
+    rationale: str | None = Field(default=None, max_length=3000)
 
 
 class Investigate(Scoped):
@@ -195,6 +195,18 @@ def validate(
         ),
         "Missing trace or ambiguous rule.",
     )
+    fresh(
+        not ev["report"]["blocked"]
+        and s.find(
+            """SELECT 1 FROM proposals WHERE contest=%s AND proposal='correction-1'
+               AND incident=%s AND problem=%s AND snapshot=%s""",
+            c,
+            case["source"],
+            case["problem"],
+            snapshot,
+        ),
+        "No eligible synthetic evidence batch for this investigation.",
+    )
     # Independently derive every affected member. Only the reviewed synthetic batch is trusted here.
     rows = s.all(
         """SELECT a.attempt,m.revision,r.event,k.verdict FROM members m JOIN attempts a USING(contest,attempt)
@@ -299,6 +311,11 @@ def edit_case(s: Store, c: str, case: Record, b: Edit) -> None:
 
 
 def decide(s: Store, c: str, user: str, case: Record, p: Record, r: Record, b: Decide) -> None:
+    check(
+        sum(ch.isalnum() for ch in b.rationale) >= 5,
+        "Please explain your decision in words.",
+        422,
+    )
     fresh(
         r["id"] == b.review and r["state"] == "Pending" and case["state"] == "Ready for review",
         "Review no longer pending.",
@@ -344,7 +361,7 @@ def decide(s: Store, c: str, user: str, case: Record, p: Record, r: Record, b: D
                 r["id"],
             )
     s.execute("UPDATE reviews SET state=%s WHERE contest=%s AND id=%s", outcome, c, r["id"])
-    notify(s, c, user, p["author"], outcome + " · " + case["title"])
+    notify(s, c, user, p["author"], outcome + " · " + case["title"], case["id"])
 
 
 def encode(value: object) -> str:
