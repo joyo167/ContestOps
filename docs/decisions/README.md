@@ -34,3 +34,4 @@ Dates identify when records were written. When a decision changes, preserve its 
 | [016 — ML evaluation and reproducibility](016-ml-evaluation.md) | Accepted design |
 | [017 — Synthetic console and private trial storage](017-local-console.md) | Accepted design |
 | [018 — Statistical monitoring and evaluation isolation](018-statistical-monitor.md) | Accepted design |
+| [019 — Advisory complaint routing](019-advisory-routing.md) | Proposed |
