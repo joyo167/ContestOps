@@ -18,6 +18,7 @@ import type { operations } from "./api";
 import { Cases, Reviews, Timeline } from "./operationsCases";
 import { Head, State, Empty } from "./ui";
 import "./operations.css";
+import { Live } from "./monitor";
 
 type Identity = Models["Identity"];
 export type Data = Models["Workspace"];
@@ -37,7 +38,7 @@ class Failure extends Error {
     super(message);
   }
 }
-async function call<T>(
+export async function call<T>(
   path: string,
   signal?: AbortSignal,
   body?: object,
@@ -162,6 +163,7 @@ function Login({
   );
 }
 const icons = {
+  "Live Monitor": RadioTower,
   "My complaints": MessageSquareText,
   "Incident Center": Boxes,
   "Complaint Center": MessageSquareText,
@@ -326,11 +328,24 @@ function Desk({
   const { contest, authority } = access;
   const pages: Page[] =
     authority === "participant" ? ["My complaints"] : ["Incident Center"];
+  if (authority === "director" || authority === "reviewer")
+    pages.unshift("Live Monitor");
   if (authority === "director") pages.push("Complaint Center");
   if (authority !== "participant") pages.push("Review Center", "Audit History");
   if (authority === "director") pages.push("System Health");
   pages.push("Inbox");
-  const [page, go] = useState<Page>(pages[0]);
+  const view = new URLSearchParams(location.search).get("view");
+  const requested: Page =
+    view === "health"
+      ? "System Health"
+      : view && ["monitor", "alerts", "analysis", "replay"].includes(view)
+        ? "Live Monitor"
+        : authority === "participant"
+          ? "My complaints"
+          : "Incident Center";
+  const [page, go] = useState<Page>(
+    pages.includes(requested) ? requested : pages[0],
+  );
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState("");
@@ -449,7 +464,7 @@ function Desk({
                 <button onClick={() => workspace.refetch()}>Retry</button>
               </div>
             )}
-            {(error || note || busy) && (
+            {(error || (page !== "Live Monitor" && (note || busy))) && (
               <div
                 className={"opNotice " + (error ? "warning" : "")}
                 role={error ? "alert" : "status"}
@@ -458,6 +473,9 @@ function Desk({
               </div>
             )}
             <fieldset disabled={busy || !!workspace.error}>
+              {page === "Live Monitor" && (
+                <Live data={data} send={send} contest={contest} view={view} />
+              )}
               {page === "My complaints" && (
                 <Participant data={data} send={send} />
               )}
