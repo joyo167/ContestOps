@@ -313,11 +313,21 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   max-height: 85vh;
-  width: min(1050px, 94vw);
+  width: min(1080px, 94vw);
+  max-width: 94vw;
   padding: 24px;
 }
 .sourceSheet::backdrop {
   background: #0008;
+}
+.sourceSheet td:last-child {
+  white-space: normal;
+  max-width: 185px;
+}
+.sourceSheet th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
 }
 .sourceSheet .scroll {
   max-height: 52vh;

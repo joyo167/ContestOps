@@ -89,6 +89,9 @@ test("scoped replay, live data, evidence, incident and recovery", async ({
   await p.getByText("Wrong-answer increase", { exact: true }).click();
   await click("Supporting events");
   await expect(p.getByRole("dialog")).toContainText("verdict");
+  const sourceBox = await p.getByRole("dialog").boundingBox();
+  expect(sourceBox?.width).toBeGreaterThan(900);
+  await scan();
   await capture("events");
   await click("Close");
   await capture("investigation");

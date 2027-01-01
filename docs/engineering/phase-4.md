@@ -124,7 +124,7 @@ At 10,000 participants, EXPLAIN ANALYZE showed a backward index-only scan on obs
 
 ## Verification and limits
 
-255 Python cases including 198 prior cases, six frontend component cases and 90 browser journeys passed locally. Browser coverage includes Chromium, Firefox and WebKit with 30 tests per engine and 63 automated axe scans overall. Keyboard inspection, themes and 390 px reflow were exercised. Manual screen-reader and native Safari checks remain open.
+255 Python cases including 198 prior cases, six frontend component cases and 90 browser journeys passed locally. Browser coverage includes Chromium, Firefox and WebKit with 30 tests per engine and 66 automated axe checks, including three source dialog scans added and rerun across the browser matrix after desktop visual review. Keyboard inspection, themes and 390 px reflow were exercised. Manual screen-reader and native Safari checks remain open.
 
 Domain coverage remained 401/401 statements and 84/84 branches. A separate run measured 195/202 statements and 56/64 branches in the simulator, 462/522 and 168/202 in imported intelligence modules, 1224/1243 and 140/152 in the API, 165/210 and 52/72 in the worker, and 257/278 and 68/74 in database Python. This excludes SQL, browser processes and optional offline scripts absent from the Python test run.
 
