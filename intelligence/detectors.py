@@ -7,7 +7,7 @@ from statistics import median
 
 from intelligence.windows import WIDTH, Window
 
-VERSION = "1.0"
+VERSION = "1.1"
 METHODS = (
     "handbook",
     "static",
@@ -63,6 +63,10 @@ class Signal:
     first: float | None = None
     deviation: float = 0
     scope: str = "problem"
+    trigger: tuple[Window, ...] = ()
+    transition: tuple[Window, ...] = ()
+    corrections: tuple[Window, ...] = ()
+    contributors: tuple["Signal", ...] = ()
 
 
 @dataclass
@@ -136,7 +140,7 @@ def scan(rows: list[Window], method: str) -> tuple[list[str], dict[str, Signal]]
     signals: dict[str, Signal] = {}
     active: Signal | None = None
     suspect: Window | None = None
-    recovering = False
+    normal: Window | None = None
     cooldown = 0
     state = State()
     for i, w in enumerate(rows):
@@ -165,7 +169,7 @@ def scan(rows: list[Window], method: str) -> tuple[list[str], dict[str, Signal]]
             score = criterion(method, w, rows[max(i - 5, 0) : i], state)
         if score is None:
             suspect = None
-            recovering = False
+            normal = None
             states.append("Insufficient")
             continue
         value, base, threshold = score
@@ -176,21 +180,29 @@ def scan(rows: list[Window], method: str) -> tuple[list[str], dict[str, Signal]]
             if method == "cusum":
                 high = w.rate is not None and w.rate > float(state.anchor or 0) + 0.08
             if high:
-                if recovering:
-                    signals[active.key] = active
-                recovering = False
+                # Missing samples break adjacency without changing the last published state.
+                normal = None
                 states.append("Confirmed")
+                if signals[active.key].state == "Confirmed":
+                    continue
+                evidence: tuple[Window, ...] = (w,)
             else:
-                status = "Recovered" if recovering else "Recovering"
-                signals[active.key] = replace(
-                    active, state=status, end=w.start + WIDTH, available=w.available
-                )
-                states.append(status)
-                if recovering:
-                    active = None
-                    state = State()
-                    cooldown = w.start + WIDTH + COOLDOWN
-                recovering = not recovering
+                states.append("Recovered" if normal else "Recovering")
+                evidence = (normal, w) if normal else (w,)
+                normal = w
+            signals[active.key] = replace(
+                active,
+                state=states[-1],
+                end=w.start + WIDTH,
+                available=w.available,
+                transition=evidence,
+                refs=tuple(r for x in evidence for r in x.refs),
+            )
+            if states[-1] == "Recovered":
+                normal = None
+                active = None
+                state = State()
+                cooldown = w.start + WIDTH + COOLDOWN
             continue
         if not high or w.start < cooldown:
             states.append("Normal" if not high else "Cooldown")
@@ -218,6 +230,7 @@ def scan(rows: list[Window], method: str) -> tuple[list[str], dict[str, Signal]]
             ref.history,
             ref.refs + w.refs if suspect else w.refs,
             w.settled / w.total if w.total else 0,
+            trigger=(ref, w) if suspect else (w,),
             severity="High" if method in ("handbook", "pending", "latency") else "Medium",
             explanation=RULES[method],
             first=ref.rate if suspect else None,
@@ -229,7 +242,6 @@ def scan(rows: list[Window], method: str) -> tuple[list[str], dict[str, Signal]]
         states.append("Confirmed")
         signals[key] = active
         suspect = None
-        recovering = False
     return states, signals
 
 
@@ -253,11 +265,47 @@ def detect(windows: list[Window], method: str = "handbook") -> list[Signal]:
                     and k not in current
                     and previous.state != "Withdrawn"
                 ):
-                    current[k] = replace(previous, state="Withdrawn")
+                    # The prior trigger stays inspectable beside the invalidating update.
+                    changed = tuple(
+                        row
+                        for row in by_scope[scope].values()
+                        if row.available == at and row.start < previous.end
+                    )
+                    current[k] = replace(
+                        previous,
+                        state="Withdrawn",
+                        corrections=(),
+                        transition=changed,
+                        refs=tuple(r for row in changed for r in row.refs),
+                    )
             for key, new in current.items():
                 old = emitted.get((new.contest, key))
-                if old and replace(new, available=old.available, version=old.version) == old:
-                    continue
+                if old:
+                    # Corrections describe the change between snapshots, not the scan state.
+                    if (
+                        replace(
+                            new,
+                            available=old.available,
+                            version=old.version,
+                            refs=old.refs,
+                            corrections=old.corrections,
+                        )
+                        == old
+                    ):
+                        continue
+                    corrected = tuple(
+                        row
+                        for row in by_scope[scope].values()
+                        if row.available == at
+                        and row.start < old.end
+                        and row not in new.trigger + new.transition
+                    )
+                    if corrected:
+                        new = replace(
+                            new,
+                            corrections=corrected,
+                            refs=new.refs + tuple(r for row in corrected for r in row.refs),
+                        )
                 revision = replace(new, available=at, version=old.version + 1 if old else 1)
                 emitted[new.contest, key] = revision
                 output.append(revision)
