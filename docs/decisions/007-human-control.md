@@ -42,7 +42,7 @@ A stale suggestion or forged approval could mislead staff. Recheck permissions a
 
 ## Evidence
 
-The [product vision](../product/vision.md) records the authority boundary. Enforcement awaits implementation and tests.
+The [product vision](../product/vision.md) records the authority boundary. The [operations tests](../../tests/integration/test_ops.py) enforce the director boundary in local synthetic contests.
 
 ## Conditions for reconsideration
 

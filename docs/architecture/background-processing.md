@@ -1,6 +1,6 @@
 # Durable background processing
 
-PostgreSQL is the initial queue. Persist the trigger and its job atomically. Workers may execute work more than once. The durable result must be unique for the logical operation and input version.
+The [local worker](operations.md#work-and-delivery) implements this queue with PostgreSQL. Its [recovery tests](../../tests/integration/test_recovery.py) include takeover and last-attempt expiry. Persist the trigger and its job atomically. Workers may execute work more than once. The durable result must be unique for the logical operation and input version.
 
 ```mermaid
 stateDiagram-v2

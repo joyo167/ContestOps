@@ -1,6 +1,6 @@
 # Reliability, security and observability
 
-These are design controls and planned exercises. No application checks have run.
+The [Phase 3 implementation](operations.md) covers local sessions, resource permissions, recovery and human review. See the [verification guide](../engineering/phase-3.md) for completed checks. Distributed operations and inference controls remain design work.
 
 ## Protect the investigation
 
