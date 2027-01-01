@@ -25,14 +25,22 @@ def group(stream: list[Signal]) -> list[Signal]:
     ordered = sorted(stream, key=lambda x: (x.available, x.key, x.version))
     for at, batch in groupby(ordered, key=lambda x: x.available):
         dirty: dict[tuple[str, str], tuple[str, str]] = {}
-        for s in batch:
+        # Only confirmation opens a group. An open group also receives late
+        # findings first visible partway through recovery at this watermark.
+        updates = list(batch)
+        for s in updates:
+            scope = (s.contest, "*" if s.scope == "infrastructure" else s.problem)
+            identity = (s.contest, s.key)
+            if s.state == "Confirmed":
+                active.setdefault(scope, owners.get(identity, identity))
+        for s in updates:
             scope = (s.contest, "*" if s.scope == "infrastructure" else s.problem)
             identity = (s.contest, s.key)
             owner = owners.get(identity)
             if owner is None:
-                if s.state != "Confirmed":
+                if scope not in active:
                     continue
-                owner = owners[identity] = active.setdefault(scope, identity)
+                owner = owners[identity] = active[scope]
             contributors = members.setdefault(owner, {})
             previous = contributors.get(s.key)
             if previous and (

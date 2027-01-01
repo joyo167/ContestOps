@@ -149,3 +149,16 @@ def test_cross_problem_infrastructure_batches_and_independent_incidents() -> Non
     assert first.key == closed.key == late.key and new.key != closed.key
     assert closed.state == "Recovered" and late.state == "Withdrawn"
     assert group(list(reversed(stream))) == [first, closed, new, late]
+
+
+def test_late_first_reading_can_join_but_cannot_open_an_investigation() -> None:
+    a = detect(reference())[0]
+    b = replace(a, key="complaints", detector="complaints", state="Recovering", available=980)
+    assert not group([b])
+    closed = replace(a, state="Recovered", version=2, available=980)
+    done = replace(b, state="Recovered", version=2, available=1100)
+    first, waiting, complete = group([a, closed, b, done])
+    assert first.key == waiting.key == complete.key == a.key
+    assert waiting.state == "Recovering" and waiting.detector == "complaints"
+    assert waiting.contributors == (closed, b)
+    assert complete.state == "Recovered"
