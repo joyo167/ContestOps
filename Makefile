@@ -51,3 +51,28 @@ dev: db
 stop:
 	$(PY) -m scripts.console stop
 	sh scripts/postgres.sh stop
+
+SEED ?= 41
+POPULATION ?= 40
+CASE ?= healthy
+METHOD ?= handbook
+THROUGH ?= 3900
+LAB = $(PY) -m scripts.replay_lab
+.PHONY: generate replay detect reference eda evaluate measure-monitor
+generate:
+	$(LAB) generate --seed $(SEED) --population $(POPULATION) --case $(CASE)
+replay:
+	$(LAB) replay --seed $(SEED) --population $(POPULATION) --case $(CASE) --through $(THROUGH)
+detect:
+	$(LAB) detect --seed $(SEED) --population $(POPULATION) --case $(CASE) --through $(THROUGH) --method $(METHOD)
+reference:
+	$(LAB) reference
+eda:
+	MPLCONFIGDIR="$(CURDIR)/.cache/mpl" uv run --locked --group analysis python -m intelligence.experiments.eda
+evaluate:
+	$(PY) -m intelligence.evaluation.study development
+	$(PY) -m intelligence.evaluation.study validation
+	$(PY) -m intelligence.evaluation.study test
+	$(PY) -m intelligence.evaluation.report
+measure-monitor: test-db
+	$(PY) -m scripts.measure_monitor

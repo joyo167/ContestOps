@@ -16,6 +16,8 @@ The [private UI](../../apps/web/src/operations.tsx) polls the session and select
 
 ## REST resources
 
+Phase 4 extends the same session and command boundary with [replay and alert endpoints](monitor.md#postgresql-and-api).
+
 Use the generated [OpenAPI types](../../apps/web/src/api.d.ts) and the local interactive schema at http://127.0.0.1:8173/docs. Paths here start at `/api/ops`.
 
 | Method | Path | Contract |

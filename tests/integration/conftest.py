@@ -44,6 +44,7 @@ def repo(isolated: str) -> Iterator[Repository]:
             "002_bind_evidence.sql",
             "003_operations.sql",
             "004_review_integrity.sql",
+            "005_monitor.sql",
         ]
         assert migrate(db, status=True) == expected
         assert migrate(db) == expected

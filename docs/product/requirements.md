@@ -10,8 +10,8 @@ Permissions are contest-specific and checked on the server for each action and r
 | --- | --- | --- | --- |
 | Participant | Own complaint receipts and approved public information only | Submit private complaints and select their own submission | No |
 | Problem setter | Authorized evidence for assigned problems only | Prepare assigned case evidence, propose a complete fixture, request simulation and submit for review | No, the setter role grants neither action |
-| Reviewer | Authorized evidence, investigation history and decision history | Inspect and reconstruct cases read-only | No |
-| Contest director | Authorized evidence, candidate results and versions needed for the decision in their contest | Manage cases, links, assignments, approved updates and failed job retries. Request evidence or record a reasoned decision on an eligible private simulation | Yes, subject to all checks below |
+| Reviewer | Authorized evidence, investigation history and decision history | Inspect and reconstruct cases and statistical signals read-only | No |
+| Contest director | Authorized evidence, candidate results and versions needed for the decision in their contest | Manage cases, links, assignments, approved updates and failed job retries. Control replay and acknowledge, dismiss or link statistical signals. Request evidence or record a reasoned decision on an eligible private simulation | Yes, subject to all checks below |
 | AI agent | Authorized evidence within the caller's scope and tool allowlist | Retrieve, investigate, summarize and recommend. Never publish or modify standings. | No |
 | Public visitor | Sanitized synthetic demonstration data only | View the demonstration | No |
 

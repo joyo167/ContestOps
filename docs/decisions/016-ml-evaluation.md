@@ -38,7 +38,7 @@ Tuning on held-out families, changing labels or leaking test answers invalidates
 
 ## Evidence
 
-The [AI requirements](../product/requirements.md#ai-specific-requirements) define goals. No labeled corpus or measured quality is available.
+The [AI requirements](../product/requirements.md#ai-specific-requirements) define goals. The [synthetic detection study](../engineering/phase-4.md#evaluation-protocol) measures statistical screens only. Supervised learning remains unimplemented.
 
 ## Conditions for reconsideration
 

@@ -19,6 +19,7 @@ from apps.api.service import comparison, evidence
 from apps.api.store import Record, Store, uid
 from database.config import dsn
 from database.importer import normalize, persist
+from database.replay import build, install
 from database.seeds.demo import regional, sprint
 from packages.domain.models import ValidationError, Verdict
 from packages.domain.simulation import Candidate, Correction, simulate
@@ -28,6 +29,13 @@ from . import queue as q
 
 def prepare(repo: Repository, j: Record) -> Record:
     c, kind = j["contest"], j["kind"]
+    if kind == "replay":
+        spec = repo.rows(
+            "SELECT seed,population FROM replay_runs WHERE contest=%s AND id=%s",
+            c,
+            j["resource"],
+        )[0]
+        return {"projection": build(spec["seed"], spec["population"])}
     if kind == "import":
         return {"batch": normalize(regional() if c == "regional" else sprint())}
     if kind == "complaint":
@@ -115,8 +123,8 @@ def commit(s: Store, j: Record, out: Record) -> None:
     ):
         q.end(s, j, "Superseded", "Input changed")
         return
-    if kind in ("import", "investigation", "simulation", "impact"):
-        director = kind in ("import", "investigation") and s.find(
+    if kind in ("replay", "import", "investigation", "simulation", "impact"):
+        director = kind in ("replay", "import", "investigation") and s.find(
             """SELECT login FROM memberships JOIN accounts USING(login)
              WHERE contest=%s AND login=%s AND authority='director' AND memberships.enabled AND accounts.enabled FOR SHARE""",
             c,
@@ -142,6 +150,9 @@ def commit(s: Store, j: Record, out: Record) -> None:
             out["owner"],
             "Receipt " + key[:8] + " · Report queued for staff review on " + out["problem"],
         )
+    elif kind == "replay":
+        install(s, key, out["projection"])
+        output = {"run": key}
     elif kind == "import":
         snap = persist(s.db, *out["batch"])
         output = {"snapshot": snap.id, "attempts": len(snap.attempts)}

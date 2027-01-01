@@ -1,6 +1,6 @@
 # Database design
 
-The conceptual model below guides the [implemented Phase 3 schema](operations.md#schema-and-write-boundary). Use Psycopg 3 with bounded connection pools per process and explicit versioned SQL migrations when persistence is authorized. The [Phase 2 schema](phase-2-schema.md) implements the evidence and private simulation subset.
+The [Phase 4 replay tables](monitor.md#postgresql-and-api) isolate generated evidence and signal history. The conceptual model below guides the [implemented Phase 3 schema](operations.md#schema-and-write-boundary). Use Psycopg 3 with bounded connection pools per process and explicit versioned SQL migrations when persistence is authorized. The [Phase 2 schema](phase-2-schema.md) implements the evidence and private simulation subset.
 
 ## Evidence and review relationships
 
