@@ -34,6 +34,7 @@ web-test:
 	$(WEB) run build
 browser:
 	CONTESTOPS_DB=contestops_test $(MAKE) migrate seed reset-accounts
+	CONTESTOPS_DB=contestops_test $(PY) -m scripts.routing_demo
 	$(WEB) run e2e
 accounts:
 	$(PY) -m scripts.accounts

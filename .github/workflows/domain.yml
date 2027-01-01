@@ -52,9 +52,13 @@ jobs:
           uv run --locked ruff check .
           uv run --locked ruff format --check .
           uv run --locked mypy
+      - name: Verify grouped corpus and two small routing pipelines
+        run: |
+          make ml-data ml-validate
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --locked --group ml python -m scripts.routing_smoke
       - name: Test and enforce domain coverage
         run: |
-          uv run --locked coverage run -m pytest -q
+          uv run --locked --group ml coverage run -m pytest -q
           uv run --locked coverage report
           uv run --locked coverage json -o "$RUNNER_TEMP/coverage.json"
           python - "$RUNNER_TEMP/coverage.json" <<'PY'
@@ -77,7 +81,7 @@ jobs:
           git diff --exit-code -- apps/web/src/api.d.ts
           make web-test
       - name: Check private UI formatting
-        run: apps/web/node_modules/.bin/prettier --check apps/web/src/operations* apps/web/tests/operations.spec.ts apps/web/src/monitor.* apps/web/tests/monitor.spec.ts
+        run: apps/web/node_modules/.bin/prettier --check apps/web/src/operations* apps/web/tests/operations.spec.ts apps/web/src/monitor.* apps/web/tests/monitor.spec.ts apps/web/src/routing.* apps/web/tests/routing.spec.ts
       - name: Exercise isolated browser journeys
         run: |
           PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright" apps/web/node_modules/.bin/playwright install --with-deps chromium firefox webkit

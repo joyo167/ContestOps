@@ -605,3 +605,27 @@ def test_routing_permissions_and_history(
     assert repo.rows("SELECT prediction FROM routing_events WHERE receipt=%s", other["id"])[0][
         "prediction"
     ]["manual"]
+
+
+def test_routing_lease_recovery(
+    users: Users, repo: Repository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from apps.api.store import Store
+    from apps.worker import queue
+    from apps.worker.main import process
+
+    drain(repo)
+    monkeypatch.setattr(queue, "BASE", 0)
+    key = send(users["ada"], REPORT)["id"]
+    with repo.pool.connection() as db, db.transaction():
+        old = queue.claim(Store(db), "first")
+        assert old["resource"] == key
+        db.execute("UPDATE jobs SET lease=now()-interval '1 second' WHERE id=%s", (old["id"],))
+    with repo.pool.connection() as db, db.transaction():
+        replacement = queue.claim(Store(db), "second")
+    assert old["id"] == replacement["id"] and old["token"] != replacement["token"]
+    process(repo, old)
+    assert not repo.rows("SELECT 1 FROM routing_events WHERE receipt=%s", key)
+    process(repo, replacement)
+    process(repo, replacement)
+    assert len(repo.rows("SELECT 1 FROM routing_events WHERE receipt=%s", key)) == 1
