@@ -1,0 +1,126 @@
+# Statement
+overlap|Does 10101 contain two hits?|statment unclear about overlapping patterns|After detecting 101 can I reuse that final one as a prefix|Do we reset the matcher between occurrences or slide?|example suggests overlap but prose says disjoint
+edge|sample on rising or falling edge?|which clock counts here|Spec says posedge yet the example changes at negedge. Which should I follow?|is clk sampled both ways pls clarify|Timing diagram missing the active edge
+reset|Is reset synchronous?|rst_n polarity not stated|Does reset clear q_out immediately or one cycle later|the pdf says active high but port name implies low|Please specify initial state under reset
+bounds|what is max n|constraints missing for input length|Statement gives n < 10 but sample uses ten|Is upper bound inclusive?|need size limits to choose my algo
+index|arrays start at zero?|Clarify indexing in example 2|Do positions count from leftmost bit or rightmost bit|confused by the first element being called position one|which index do we return for empty search
+modulo|mod after each addition or at end|Is remainder ever negative under these rules?|please define M in formula|example output ignores modulo requirement|Does 10^9+7 apply to the count too
+round|how many dec places??|Specify tolerance for floating point answers|sample rounds down on .5 why|absolute error or relative error accepted per statement?|cant tell if precision is fixed
+ordering|Must output be sorted?|Several correct paths exist. Which should we print?|Tie breaking in the example contradicts the description|lexicographic by value or input order|can answers come in any order
+format|Do blank lines separate cases?|is T present in input|Example has commas where spec says spaces|Can the last output line end without newline?|confusing input format for one test
+signed|are these numbers signed|Should bit 7 be interpreted as a sign bit?|statement missing representation for negative values|twos complement required here?|Clarify signedness of wire data_in
+ports|What is the required module name?|spec and stub disagree on out_valid width|Is the carry output a reg or wire in the interface|port list unclear for FIFO|Which inputs does the top level take
+latency|Should y follow x in the same cycle?|pipeline depth unspecified|does 'next' mean after one full clk|Timing example shows two cycles of latency. Text says one.|when exactly must valid go high
+overflow|Should sum wrap or saturate?|what happens on counter overflow|Do we discard the ninth bit?|please clarify carry handling at max count|Spec silent on arithmetic beyond 255
+empty|can string be empty?|No rule for graph without edges|statement doesn't define output if there is no solution|zero-length case allowed or nah|What should be printed when the list is empty
+graph|edges directed?|are parallel links permitted in the graph|problem says tree but sample has a cycle|can vertices be disconnected|Please define whether self loops count
+updates|Is each query independent?|does state persist across test cases|Do operations change the original array forever?|unclear if next command sees previous updates|sample seems to restart between queries
+unicode|do capitals match lowercase|What alphabet can appear in names?|are spaces part of the string length|Clarification needed on non ascii input|example treats A and a as equal
+example|sample 3 math looks wrong|Could someone explain the second example step by step?|expected answer in statement contradicts its own explanation|I calculate seven from that illustration. Where does eight come from?|sample in pdf different from web version
+synthesis|are initial blocks allowed by the task|Can I use always_ff here?|does synthesizable exclude a for loop|Please clarify restrictions on Verilog constructs|Are built in multipliers prohibited?
+translation|translation missing a condition|Which language version of the problem is authoritative?|English says at least but Hindi says exactly|new clarification conflicts with original paragraph|please fix ambiguous wording in the translated task
+# Verdict
+samplewa|WA on sample that matches locally|checker rejects the exact example output|I copied the sample through my program and got wrong answer again|why fail testcase one with identical answer|sample passes on my laptop but not here
+waveform|trace lines up but marked wrong|expected 00101 actual 00101 yet fail|judge says mismatch at tick five. Both waves are high.|WA even though gtkwave looks right|can u check the verdict against my vcd
+repeat|identical submission got different results|AC then WA with no edits|same code passed yesterday now fails fixed tests|verdict changes randomly when resubmitted|repro issue with grader on consecutive runs
+whitespace|wrng ans for trailing space?|checker seems to compare extra line endings|my output differs only by newline and gets WA|judge rejected tabs despite flexible whitespace|presentation error marked as incorrect
+precisionwa|difference 1e-9 got rejected|my value is within epsilon but still wrong|Verdict ignores floating tolerance|checker treats 0.50 differently from .5|rounding allowed yet WA on decimal case
+timeout|TLE on constant time code|why time limit exceeded after 2ms|completed run says timeout but it finished way under limit|unfair tle on tiny hidden input|judge result reports 0.01s and time exceeded together
+memory|MLE using fixed 4k buffer|memory limit verdict makes no sense|says out of memory for int main(){}|judge overestimates allocation by a factor of ten|wrong memory exceeded result despite low peak RSS
+partial|all tests passed but verdict partial|judge gave 0 for green subtasks|one correct group shown as failed by evaluator|checker awarded half despite full match|partial result contradicts test summary
+multiple|valid alternative solution rejected|checker only accepts one possible ordering|my path has the same minimum cost but got WA|non unique output is being judged as wrong|judge insists on the sample permutation
+hidden|hidden test 9 WA please review|all public tests ok yet fails secret cases|suspect invalid hidden input behind my verdict|can staff reproduce wrong answer on private vector|last secret case rejected even after brute force verification
+falseac|bad code got AC|judge accepts constant zero for every input|My unfinished implementation passed. Is the checker skipping tests?|false positive on broken solution|accepted even with hardcoded sample
+rejudge|rejudge changed accepted to wrong|why did my AC get reversed during retest|after rerun verdict now fails test 2|Judge revision removed my passing result with no explanation|please check changed outcome for same source
+version|checker still uses old statement|WA appears based on previous reset rule|new examples pass but judge expects outdated format|grader testing removed requirement|verdict inconsistent with updated constraints
+unknownbit|X compared as zero in verdict|checker accepts z as correct logic high|simulation got unknown on unused bit and judge rejected everything|wrong answer from don't care masking|why is unconnected bus being graded
+shift|off by one cycle in grader|judge samples my output before posedge and fails it|testbench seems one tick late causing WA|rejected after correct latency on scope|checker mismatch only around clock transition
+vector|official vector expects 110 instead of 011|wrong answer looks like reversed bit comparison|checker flipping endianness on my output|judge wants MSB first against spec and rejects my code|bit order reversed in failure report
+crashresult|runtime error verdict with successful exit code|judge says RE but no exception and output complete|program runs fine locally. Why marked segmentation fault?|result reports crash after passing all tests|wrong runtime verdict for clean run
+securitytest|valid output judged invalid token|judge reading only first line of answer|checker parses my integer as text and fails|grader says empty output but log shows values|output validator rejects legal leading zeros
+language|same algorithm AC in C++ and WA in Rust|Python answer is correct but judge rejects it unlike Java|grader result changes with language for identical output|verdict depends on compiler choice despite byte identical answers|different judging for Verilog and SystemVerilog
+reference|brute force disagrees with official answer|reference solution seems wrong for my failing case|judge expects impossible output on test eleven|WA but verified the math against two independent solvers|checker oracle has the wrong sum
+# Execution
+pending|pendng for fifteen mins|submission still waiting in queue|how long till judge starts my run|nothing processed since I sent it|stuck on pending again
+compile|compiler crashes on import AGAIN!!|build failed with internal error|iverilog compilaton won't finish|compile log ends with unexpected tool failure|cannot build even the starter file
+worker|judge worker offline|runner keeps dying midway|no available workers for my submission|Execution stopped because agent disappeared|job retried three times after worker failure
+upload|submit hangs at 99 percent|file transfer timed out when sending code|Upload never completes though page loads|submission request gets 503 every time|can't send my solution to judge server
+simhang|simulation stuck at t=0|vvp running forever no verdict|simulator stalled after first clock pulse|infinite wait during testbench execution|run freezes as soon as reset goes low
+toolchain|g++ not found on runner|compiler version missing from build environment|SystemVerilog compiler unavailable|build script cannot locate verilator binary|interpreter path invalid when executing Python
+results|run completed but result page spinning|verdict never arrived after compilation|status remains processing with all tests done|waiting for results since last hour|submission has no final response
+sandbox|runtime container failed to start|sandbox setup error before my code runs|runner unable to mount input file|execution environment initialization timed out|job blocked provisioning isolated workspace
+libraries|cannot find standard header on build|compile error missing bits/stdc++.h|module import fails on judge machine|installed library unavailable in runner|linker cannot locate math library
+batch|bulk tests stop at 42 percent|execution paused halfway through test suite|only first testcase runs then nothing|judge doesn't schedule remaining vectors|frozen after subtask one
+network|judge connection keeps dropping|server timed out fetching run status|gateway bad response when submitting|runner disconnected while streaming results|can't reach compile endpoint
+duplicate|queued twice from one click|submission retried itself without me touching it|two processing jobs for identical upload|one submit spawned three runs|judge executing duplicate tasks in parallel
+cancel|cannot cancel running job|stop button does nothing during compilation|please terminate my stuck simulation|cancelled task still occupies worker|runner ignores abort request
+disk|build failed no space left|judge disk full during execution|runner unable to write temp files|compilation aborted with storage quota error|job logs say filesystem read only
+logs|execution logs missing|why is compile output blank|build failed and diagnostic panel never loads|run output truncated by server|simulator console only shows spinner
+synthesis|synthesis tool hangs|yosys died on elaboration|RTL synthesis stuck mapping gates|netlist generation failed in pipeline|toolchain errors out during optimization stage
+resource|queue slow for everyone|all submissions delayed since start|judge throughput dropped suddenly|we have waited 20 minutes for a single run|server overloaded jobs barely moving
+customrun|custom input run button spinning|test locally in browser just hangs|Run code gives internal server error|cannot execute custom testcase|practice runner always times out before launch
+parse|Verilog parser crashes on valid syntax|unexpected compiler exception on generate block|frontend build stage reports internal parser error|preprocessor stalled at include directive|compiler unable to parse supplied stub
+restart|run restarted after maintenance|queue reset lost my pending submission|job disappeared during server reboot|judge outage erased in progress runs|processing loop starts over after each reconnect
+# Standings
+missing|AC missing from scoreboard|after all that, accepted solve not counted in standings|leaderbord still says zero after passing|got green but no points on board|my solved total hasn't changed
+penalty|penalty minutes wrong|scoreboard charged two hours for one try|why plus forty for one wrong answer|time penalty includes failed compiles against rules|incorrect penalty calculation under my name
+tie|tie broken backwards|same points lower penalty but ranked below them|standings ignore final solve time on ties|Why are equal scores ordered alphabetically?|my rank looks wrong among tied teams
+freeze|scoreboard still frozen|public standings stopped updating before freeze time|final board not revealed yet|why can't we see post freeze scores now|leaderboard stuck at minute 120
+ghost|practice team in official rankings|unranked guest stealing first place|scoreboard includes virtual contestants|why are staff submissions counted on leaderboard|remove unofficial entries from standings
+repeat|double points for solving twice|resubmission counted as another solve|board shows two ACs on one question|rank jumped from duplicate credit|score doubled when I submitted same passing code
+stale|rank differs between home and leaderboard|mobile standings lag behind desktop|scoreboard cache out of date after refresh|two pages show different points for me|my live position inconsistent across tabs
+wrongteam|solve credited to another team|points went to old roster|my team's score appears on someone else's row|leaderboard assigned my AC to opponent|submission counted under wrong group
+early|scoreboard uses second AC time|first accepted timestamp ignored for penalty|standings counted my later resubmit instead of original solve|solve minute on board too late|ranking based on last successful run
+lastminute|submitted before deadline yet no credit|board ignores solution judged after closing bell|last second AC missing from final standings|score excluded on time submission because judge was late|deadline handling wrong in ranking
+recalc|rank unchanged after rejudge|old verdict points remain on scoreboard|rescoring hasn't removed invalid solve|leaderboard total not recomputed after verdict correction|restored AC still no score
+filter|division rank includes other division|school leaderboard mixes open category|regional standings show global ranks|wrong bracket used to calculate position|category rankings missing qualified teams
+firstblood|first solve badge wrong|I was fastest but board marks another submission|earliest solution bonus missing|first blood points not credited|scoreboard highlights later solver as first
+weights|hard problem counted as one point|scoreboard ignores task weights|total points not sum of individual scores|ranking treats bonus as regular solve|incorrect score multiplier displayed
+partial|partial credit missing in total|subtask score not added to leaderboard|earned 60 but standings give 0|why rank ignores partial solutions|only full solves counted despite scoring policy
+hiddenrow|our team missing from standings|can't find my row on ranking page|leaderboard skips our entry entirely|I solved a task but am unranked|scoreboard only lists opponents
+timebase|penalty measured from wrong start time|standings use UTC offset for solve minutes|board charges time before contest began|negative solve time shown in rankings|score clock shifted by an hour
+sort|lower scores above higher scores|leaderboard sorting broken after page one|rank 10 ahead of rank 3|standings not ordered by solved count|positions reversed when I refresh
+waafter|wrong attempts after AC adding penalty|post solve failures reduced my rank|board penalizes test submissions after first pass|extra minutes for WA on completed task|score dropped after experimenting on solved problem
+export|downloaded standings omit last round|CSV rank doesn't match final board|exported scores have missing penalties|score sheet in results file incorrect|leaderboard PDF contains old totals
+# Access
+login|cant log in|sign in loops back to login screen|credentials rejected even though correct|authentication failed again help|stuck outside contest after entering password
+registration|registration button disabled|can't enroll in this round|signup says registration closed too early|my registraton didn't go through|already registered but portal asks me to join again
+visibility|problem B missing from my account|all tasks hidden after I joined|can't open problem statement|teammates can see the question but I can't|problem list empty for registered user
+forbidden|403 on contest page|permission denied entering arena|site says unauthorized after successful login|access forbidden despite invitation|why am I not allowed to view this contest
+session|logged out every minute|session expires instantly|kicked back to sign in while reading task|can't stay authenticated|portal keeps asking me to login again
+invite|invite link expired|joining code invalid|team invitation never arrived|cannot accept contest invite|private round asks for access token I don't have
+otp|verification code not received|OTP times out before login|2FA preventing access|one time password keeps failing|authenticator code rejected at sign in
+password|reset password link broken|forgot password cannot access account|password recovery email missing|account locked after changing password|unable to set new login password
+roster|can't join team|team roster permission denied|my account not listed as registered member|captain added me but contest still says no team|membership not recognized on entry
+sso|college sign in fails|SSO redirects to wrong organization|university login not accepted|campus account can't authenticate|provider denied access during sign in
+lockout|account suspended unexpectedly|too many login attempts locked me out|why am I banned from entering contest|profile disabled before round|need my account unlocked urgently
+start|tasks still locked after start|dashboard says contest not open for me|start button unavailable to registered participants|everyone started except my account|cannot enter active round
+submitpermission|permission denied to submit|submit button hidden for my role|logged in as spectator instead of contestant|can read questions but submission access blocked|authorization required when I try to send code
+attachment|can't download problem PDF|starter kit link says forbidden|access denied to supplied waveform|test files invisible under attachments|resource permission error opening template
+device|login blocked on 2nd laptop|changed device now can't enter|account says another session active|can't switch browsers due to device restriction|lost access when my previous tab crashed
+eligibility|not eligible message on entry|registration blocked by incorrect age category|portal won't let qualified users join final|division restriction prevents access|why does it say missing qualification
+verification|email verification pending blocks entry|account activation link expired|cannot verify profile before joining|portal insists email unconfirmed|access locked until identity check finishes
+wrongaccount|login opens wrong profile|registered under old account and can't enter now|sign in shows someone else's dashboard|account mixup after switching teams|authentication linked to different user
+private|private contest absent from dashboard|registered round missing from my contests|can't find invite only event after login|event invisible on my profile|access list missing the contest
+practice|practice problems inaccessible|can't revisit tasks after contest|archive requires permission despite registration|problem access blocked in practice mode|unable to open past round
+# Other
+hint|hint pls|can we get a clue|im stuck af any advice on approach|give us a small nudge on this one|any tips without full solution
+certificate|when will certificates arrive|participation certificate spelling error|where do I get proof of attendance|please issue completion certificates|can we download our participation letters
+prizes|what prizes are there|will winners receive merch|how is prize money distributed|need details on awards ceremony|any goodies for finalists
+schedule|when is next round|what time does contest finish|please share schedule in IST|is tomorrow's event postponed|date for finals please
+break|can we take a break|is there time for lunch|need restroom break rules|do we have a pause between rounds|can I step away for five minutes
+thanks|great problems today|thanks for organizing|really enjoyed the hardware round|shoutout to the setters|appreciate the quick response
+extension|can you extend the contest|please give extra time|ten more mins please|requesting a deadline extension for everyone|can we push closing time back
+editorial|where is editorial|when will solutions be published|please share official approach after round|looking for walkthrough video|do setters release answer explanations
+tools|can we use local IDE|are calculators allowed|policy on printed notes please|may I consult offline documentation|can I use my own keyboard
+conduct|someone sharing answers in chat|possible cheating please investigate|team copying code from public repo|reporting abusive messages|another participant is asking for my solution
+venue|which room hosts finals|where do we collect badges|directions to contest hall please|is parking available on campus|need the venue address
+teamrules|how many members allowed|can teams include different colleges|are solo entries permitted|maximum team size please|is a mentor allowed on the team
+withdraw|want to withdraw from contest|can I drop out now|please cancel my participation|leaving the event early|how to forfeit this round
+feedback|where can we send feedback|suggest adding a dark theme|please make editor font bigger|could we have keyboard shortcuts|UI needs better contrast
+contact|how to reach organizers|is there a support channel|who should I contact privately|can a volunteer come over|need coordinator contact info
+rating|is this event rated|will this affect global rating|any rating changes after contest|does this count towards season rating|practice rating impact query
+merch|shirt size change request|where to pick up tshirt|need a different jersey|can I swap my hoodie|event kit collection time
+training|any Verilog learning resources|how to prepare for next contest|recommend books on digital design|will there be a practice workshop|need a beginner tutorial on RTL
+food|is dinner provided|any vegetarian meals|where can I get water|lunch coupon missing|please arrange refreshments
+privacy|can I hide my real name|how long do you retain submissions|request removal of profile photo|do you publish participant details|privacy policy for recording the event
