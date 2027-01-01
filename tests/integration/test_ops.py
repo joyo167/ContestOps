@@ -520,3 +520,112 @@ def test_monitor_clock_and_authority(
     assert page and all(1680 <= e["submitted"] < 1800 and e["arrived"] <= 1830 for e in page)
     assert d.get(raw, params=dict(reports, revision=1)).status_code == 404
     assert d.get(raw, params=params).status_code == 409
+
+
+def test_routing_permissions_and_history(
+    users: Users, repo: Repository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    drain(repo)
+    d = users["director"]
+    url = BASE + "/routing"
+    for name in ("ada", "setter", "reviewer"):
+        assert users[name].get(url).status_code == 403
+        assert users[name].get(url + "/model").status_code == 403
+        assert users[name].post(url + "/try", json={"text": "hello"}).status_code == 403
+    assert users["deputy"].get("/api/ops/regional/routing").status_code == 403
+    original = send(
+        users["ada"],
+        dict(
+            REPORT,
+            subject="Queue pending",
+            description="The worker is stuck processing my submission.",
+        ),
+    )
+    key = original["id"]
+    drain(repo)
+
+    def history() -> list[Record]:
+        return [x for x in d.get(url).json()["history"] if x["receipt"] == key]
+
+    first = history()[0]
+    assert first["action"] == "prediction" and first["fingerprint"]
+    assert "prediction" not in users["ada"].get(BASE + "/receipts/" + key).text
+    before = d.get(url).json()
+    assert d.get(url + "/model").status_code == 200
+    assert d.post(url + "/try", json={"text": "no verdict yet"}).status_code == 200
+    assert d.get(url).json() == before
+    cmd = dict(action="assign_route", receipt=key, category="Execution", revision=1)
+    for role in ("ada", "reviewer", "setter"):
+        send(users[role], cmd, code=403)
+    assert (
+        d.post(
+            "/api/ops/regional/commands", json=cmd, headers={"Idempotency-Key": uuid4().hex}
+        ).status_code
+        == 404
+    )
+
+    def choose(user: str) -> int:
+        return (
+            users[user]
+            .post(BASE + "/commands", json=cmd, headers={"Idempotency-Key": uuid4().hex})
+            .status_code
+        )
+
+    assert sorted(race(lambda: choose("director"), lambda: choose("deputy"))) == [201, 409]
+    assert history()[-1]["category"] == "Execution"
+    monkeypatch.setenv("CONTESTOPS_ML_DISABLED", "1")
+    reclass = dict(receipt=key, revision=2, action="reclassify")
+    token = uuid4().hex
+    receipt = send(d, reclass, token, 202)
+    assert receipt == send(d, reclass, token, 202)
+    send(d, reclass, code=409)
+    drain(repo)
+    assert (
+        len(history()) == 3
+        and history()[0] == first
+        and history()[-1]["prediction"]["status"] == "Unavailable"
+    )
+    assert not d.get(url + "/model").json()["available"]
+    send(d, dict(action="accept_route", revision=3, receipt=key), code=409)
+    send(d, dict(cmd, revision=3))
+    send(d, dict(receipt=key, revision=4, action="defer_route"))
+    assert len(history()) == 5
+    assert (
+        repo.rows("SELECT description FROM receipts WHERE contest=%s AND id=%s", C, key)[0][
+            "description"
+        ]
+        == "The worker is stuck processing my submission."
+    )
+    assert (
+        len(repo.rows("SELECT * FROM audit WHERE action='reclassify' AND resource=%s", key))
+        == 1
+    )
+    other = send(users["ada"], REPORT)
+    drain(repo)
+    assert repo.rows("SELECT prediction FROM routing_events WHERE receipt=%s", other["id"])[0][
+        "prediction"
+    ]["manual"]
+
+
+def test_routing_lease_recovery(
+    users: Users, repo: Repository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from apps.api.store import Store
+    from apps.worker import queue
+    from apps.worker.main import process
+
+    drain(repo)
+    monkeypatch.setattr(queue, "BASE", 0)
+    key = send(users["ada"], REPORT)["id"]
+    with repo.pool.connection() as db, db.transaction():
+        old = queue.claim(Store(db), "first")
+        assert old["resource"] == key
+        db.execute("UPDATE jobs SET lease=now()-interval '1 second' WHERE id=%s", (old["id"],))
+    with repo.pool.connection() as db, db.transaction():
+        replacement = queue.claim(Store(db), "second")
+    assert old["id"] == replacement["id"] and old["token"] != replacement["token"]
+    process(repo, old)
+    assert not repo.rows("SELECT 1 FROM routing_events WHERE receipt=%s", key)
+    process(repo, replacement)
+    process(repo, replacement)
+    assert len(repo.rows("SELECT 1 FROM routing_events WHERE receipt=%s", key)) == 1

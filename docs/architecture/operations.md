@@ -81,3 +81,16 @@ Under [ADR 013](../decisions/013-approval.md), a terminal transition, conditiona
 A lost worker may finish CPU work but cannot publish stale output. Expired leases and transient errors use exponential delays capped at 120 seconds before 20% jitter. Exhaustion including the last expired lease yields Failed. Invalid input is quarantined. Changed scope yields Superseded. The worker recovers outstanding rows after restart, backs off up to two seconds when idle and drains current work on termination. Outbox and inbox use a unique contest/event identity. Insertion and delivery completion share the transaction, so repeats cannot duplicate a local message. No external delivery is attempted. An unsuccessful notification cannot undo a committed decision.
 
 System Health reports live API/database reachability, process heartbeats within 60 seconds, per-contest state counts, oldest waiting time, attempt duration, delivery backlog and sanitized failures. A director may grant one more attempt to an exhausted Failed job. The retry is audited. Quarantined or superseded inputs require investigation and a new valid request.
+
+## Complaint routing API
+
+[Routing resources](../../apps/api/routing.py) under /api/ops/{contest} require a current director session for the same contest. Participant receipts retain their original projection. Requests that write or preview require the existing origin and CSRF checks. The sandbox never creates an idempotency record, changes a case or stores complaint text.
+
+| Endpoint | Behavior |
+| --- | --- |
+| GET /routing | Versioned director and worker history by receipt, review counts, last-job backlog and failures, topic and problem counts and UTC arrival buckets |
+| GET /routing/model | Available version, dataset, threshold, labels and saved offline metrics. No raw corpus or model weights. |
+| POST /routing/try | Up to 3,000 characters of synthetic text and optional comparison model name. Returns one advisory prediction, insufficient input or unavailable. |
+| POST /commands | Supply receipt, revision and an idempotency key. Use accept_route for a current eligible suggestion, assign_route with a category for manual assignment, correct_route with a different category, defer_route for manual review or reclassify for a new durable job. |
+
+The original complaint job runs classification outside the write transaction. The worker rechecks the input fingerprint under lock. A missing model produces an unavailable record while leaving notification and manual handling usable. The service pins human edits to the latest routing revision. A stale revision returns 409. Audit inspection follows the existing staff policy. A director's manual assignment remains available even with no model history. See [storage](database-design.md#advisory-routing-history) and [operating procedure](../engineering/phase-5.md).

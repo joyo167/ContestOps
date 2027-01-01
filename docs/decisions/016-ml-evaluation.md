@@ -38,7 +38,7 @@ Tuning on held-out families, changing labels or leaking test answers invalidates
 
 ## Evidence
 
-The [AI requirements](../product/requirements.md#ai-specific-requirements) define goals. The [synthetic detection study](../engineering/phase-4.md#evaluation-protocol) measures statistical screens only. Supervised learning remains unimplemented.
+The [AI requirements](../product/requirements.md#ai-specific-requirements) define goals. The [synthetic detection study](../engineering/phase-4.md#evaluation-protocol) measures statistical screens only. The [Phase 5 evaluation](../engineering/routing-results.md) compares classical methods and records the frozen [family split](../engineering/dataset-card.md).
 
 ## Conditions for reconsideration
 

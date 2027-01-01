@@ -2,6 +2,10 @@
 
 The [Phase 4 replay tables](monitor.md#postgresql-and-api) isolate generated evidence and signal history. The conceptual model below guides the [implemented Phase 3 schema](operations.md#schema-and-write-boundary). Use Psycopg 3 with bounded connection pools per process and explicit versioned SQL migrations when persistence is authorized. The [Phase 2 schema](phase-2-schema.md) implements the evidence and private simulation subset.
 
+## Advisory routing history
+
+[Migration 006](../../database/migrations/006_routing.sql) adds the classify job and routing_events. The composite receipt foreign key enforces contest scope. Each append increments a receipt revision under the contest lock. The worker records a unique job reference, input digest, full model version, measured inference duration, score type, alternatives, abstention status and feature contributions in a prediction event. Director events carry the actor and reviewed category or a deferral. A new prediction leaves previous reviews intact. The request receipt, director event or queued job and audit entry share the existing command transaction. Worker completion uses the lease guard and rechecks director authority on explicit reclassification.
+
 ## Evidence and review relationships
 
 ```mermaid

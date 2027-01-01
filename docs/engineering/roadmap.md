@@ -32,7 +32,7 @@ Version labels are planned milestones. No application release has shipped. Each 
 
 ## Phase 4 — Contest simulator and statistical anomaly detection
 
-The [implemented lab and results](phase-4.md) document the local milestone, synthetic limits and open review. Phase 5 has separate approval requirements.
+The [implemented lab and results](phase-4.md) document the local milestone, synthetic limits and accepted Phase 4 scope.
 
 - **Learn** event simulation, distributions, baselines and false positives.
 - **Engineer** a synthetic event stream and explainable signals for unusual patterns. Reuse Phase 1 score simulation independently of detection.
@@ -40,6 +40,8 @@ The [implemented lab and results](phase-4.md) document the local milestone, synt
 - **Completion criteria** — Replaying a seed reproduces expected events. Reviewers can follow each alert to its inputs and distinguish simulated outcomes from source records.
 
 ## Phase 5 — Classical machine learning and NLP
+
+The [local implementation](phase-5.md) and [comparison](routing-results.md) await external review. The complaint benchmark is frozen for future authorized comparisons.
 
 - **Learn** text features, supervised classification, data leakage, class imbalance and evaluation.
 - **Engineer** a reproducible complaint classification baseline using approved data.

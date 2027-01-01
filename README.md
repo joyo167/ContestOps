@@ -2,7 +2,7 @@
 
 ContestOps helps programming contest organizers trace a complaint to judge evidence and examine the effect of a possible correction.
 
-**Phase 4 — synthetic replay and statistical monitoring.** The [Live Monitor](docs/engineering/phase-4.md) compares contest activity with recent history and lets a director open an investigation from a statistical signal. Participants can report verdicts, setters can investigate assigned evidence and directors can decide eligible private simulations. PostgreSQL stores durable work, decisions and inbox deliveries. A separate worker runs the existing Python scorer. Live judge integration, AI and deployment remain outside this milestone.
+**Phase 5 — advisory complaint routing.** The [director inbox](docs/engineering/phase-5.md) suggests complaint topics from synthetic text, preserves manual review and compares classical models offline. The [Live Monitor](docs/engineering/phase-4.md) compares contest activity with recent history and lets a director open an investigation from a statistical signal. Participants can report verdicts, setters can investigate assigned evidence and directors can decide eligible private simulations. PostgreSQL stores durable work, decisions and inbox deliveries. A separate worker runs the existing Python scorer. Live judge integration, neural models and deployment remain outside this milestone.
 
 ## Start the console
 
@@ -16,6 +16,10 @@ make dev
 Open http://127.0.0.1:5173/operations and follow the [private setup and multi-user guide](docs/engineering/phase-3.md). Setup generates owner-only credentials in the ignored project cache. See [authentication, API, lifecycle and recovery](docs/architecture/operations.md).
 
 For the separate public demo, open http://127.0.0.1:5173/ and select Logic Sprint for the original Problem C case. Use `make stop` in another terminal for a clean shutdown. This unauthenticated demo uses synthetic data only. See [setup and testing](docs/engineering/phase-2.md), [schema](docs/architecture/phase-2-schema.md), [REST API](docs/architecture/phase-2-api.md), [interface](docs/design/console.md) and [synthetic interchange](integrations/rtl-judge/README.md).
+
+## Try complaint routing
+
+Follow the [Phase 5 runbook](docs/engineering/phase-5.md) to prepare the optional model and synthetic inbox. Use `make ml-data ml-validate ml-train ml-evaluate ml-eda ml-report ml-activate ml-predict` in order. Start the console and run `.venv/bin/python -m scripts.routing_demo` in a second terminal. Open http://127.0.0.1:5173/operations?view=try as a director and enter invented complaints. This preview creates no receipt. Review the [dataset](docs/engineering/dataset-card.md), [model limitations](docs/engineering/model-card.md) and [measured comparison](docs/engineering/routing-results.md).
 
 ## Explore Live Monitor
 

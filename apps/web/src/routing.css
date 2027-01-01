@@ -1,0 +1,281 @@
+.routing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.routing :is(section, details, article, div) {
+  min-width: 0;
+}
+.routing section {
+  margin: 0;
+}
+.routeTabs,
+.routeActions,
+.routeFilters,
+.alternatives,
+.featureTerms {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.routeTabs small {
+  margin-left: auto;
+}
+.routeTabs button {
+  background: transparent;
+  border-color: transparent;
+  font-weight: 600;
+  color: var(--muted);
+}
+.routeTabs button[aria-pressed="true"] {
+  color: var(--card);
+  background: var(--ink);
+}
+.routeMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 12px;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+}
+.routeMetrics strong {
+  display: block;
+  font-size: clamp(23px, 2vw, 32px);
+  font-weight: 550;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.routingSummary,
+.routeGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.7fr;
+  gap: 24px;
+  align-items: start;
+}
+.routingSummary {
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.routing .routingSummary h2,
+.routeDistribution caption {
+  font-size: 15px;
+  font-weight: 620;
+  text-align: left;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.routing table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.routing .routeDistribution :is(td, th) {
+  border: 0;
+  font-size: 12px;
+  padding: 2px 4px 2px 0;
+  text-align: left;
+  font-weight: 500;
+  white-space: nowrap;
+  text-transform: none;
+}
+.routeDistribution td:first-of-type {
+  width: 100%;
+}
+.routeDistribution i,
+.arrivalChart i {
+  display: block;
+  background: var(--ink);
+  border-radius: 2px;
+  height: 6px;
+}
+.arrivalChart {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  min-height: 108px;
+  margin-top: 6px;
+}
+.arrivalChart div {
+  flex: 1;
+  text-align: center;
+  font: 11px var(--mono);
+}
+.arrivalChart i {
+  background: var(--red);
+  margin: 4px auto;
+  width: 77%;
+}
+.routingSummary details {
+  font-size: 12px;
+  padding: 0;
+}
+.routingSummary details summary {
+  min-height: 28px;
+}
+.ops .routeFilters input {
+  flex: 1;
+  width: auto;
+  min-width: 200px;
+}
+.routeFilters select,
+.routing select {
+  max-width: 100%;
+}
+.routeGrid {
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.45fr);
+  gap: 18px;
+}
+.routeQueue {
+  padding: 0 !important;
+  overflow: hidden;
+}
+.routeQueue h2,
+.routeQueue .routeActions {
+  padding: 16px 20px;
+  margin: 0;
+  font-size: 16px;
+  justify-content: space-between;
+}
+.routeQueue > button,
+.ops button.example {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  justify-content: flex-start;
+  padding: 13px 20px;
+}
+.routeQueue > button {
+  display: grid;
+  gap: 4px;
+}
+.routeQueue > button:hover,
+.ops button.example:hover {
+  background: var(--rail);
+}
+.routeQueue > button[aria-pressed="true"] {
+  background: var(--accentbg);
+  box-shadow: inset 3px 0 var(--red);
+}
+.routeQueue > button strong {
+  font-size: 15px;
+  letter-spacing: -0.25px;
+}
+.routeQueue > button span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.routing h2 {
+  font-size: 20px;
+  margin: 6px 0 14px;
+}
+.routing .routeQueue h2 {
+  margin: 0;
+}
+.original {
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.routing .estimate {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  margin-block: 16px;
+}
+.estimate h3 {
+  font-size: 23px;
+  font-weight: 590;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.estimate h3 span {
+  font-variant-numeric: tabular-nums;
+}
+.alternatives,
+.featureTerms {
+  margin: 10px 0 14px;
+}
+.alternatives span,
+.featureTerms code {
+  font-size: 12px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--card);
+}
+.featureTerms code {
+  font-family: var(--mono);
+}
+.routeDetail .routeActions {
+  margin: 12px 0;
+}
+.routing .playground {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.playground .opform {
+  margin: 24px 0;
+}
+.ops button.example {
+  padding: 12px 0;
+  font-weight: 450;
+}
+.example svg {
+  flex-shrink: 0;
+}
+.routing .evaluation h3 {
+  margin: 26px 0 10px;
+}
+.evaluation .winner {
+  background: color-mix(in srgb, var(--green) 11%, var(--card));
+  color: var(--green);
+}
+.evaluation .mistake {
+  background: var(--accentbg);
+  color: var(--red);
+}
+.evaluation table {
+  white-space: nowrap;
+}
+.evaluation th {
+  text-align: left;
+}
+@media (max-width: 850px) {
+  .routeGrid,
+  .routing .playground,
+  .routingSummary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .routingSummary {
+    gap: 12px;
+  }
+  .routeTabs small {
+    width: 100%;
+  }
+  .routeFilters select {
+    flex: 1 1 42%;
+  }
+  .routeQueue > button {
+    padding: 9px 14px;
+  }
+  .routing .estimate {
+    padding: 12px;
+  }
+  .routeActions button {
+    white-space: normal;
+  }
+  .routeTabs button {
+    padding-inline: 7px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .routing button {
+    transition:
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+}

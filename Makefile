@@ -34,6 +34,7 @@ web-test:
 	$(WEB) run build
 browser:
 	CONTESTOPS_DB=contestops_test $(MAKE) migrate seed reset-accounts
+	CONTESTOPS_DB=contestops_test $(PY) -m scripts.routing_demo
 	$(WEB) run e2e
 accounts:
 	$(PY) -m scripts.accounts
@@ -76,3 +77,8 @@ evaluate:
 	$(PY) -m intelligence.evaluation.report
 measure-monitor: test-db
 	$(PY) -m scripts.measure_monitor
+
+ML_TASKS = data validate eda train evaluate report predict activate rollback
+.PHONY: $(addprefix ml-,$(ML_TASKS))
+$(addprefix ml-,$(ML_TASKS)): ml-%:
+	OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 MPLCONFIGDIR="$(CURDIR)/.cache/mpl" uv run --locked --group ml python -m intelligence.training.cli $*
