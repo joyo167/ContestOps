@@ -10,6 +10,18 @@ Follow the [local runbook](phase-3.md#setup). Use `make install` and `make dev`.
 4. Open **Wrong-answer increase**. Compare the simultaneous problems. Open Supporting events and inspect source identities, occurrence and arrival times. Acknowledge, create an incident or link a matching incident. Inspect the entry in Incident Center and Audit History. A reviewer can read the monitor but has no control actions.
 5. From 25:00 advance 25 minutes. The first normal window is visible at 38:30. Recovery is recorded at 40:30 and remains in Alert investigation. Open Statistical analysis for the tabular time series and choose a window for raw deliveries.
 
+### Inspect a revision
+
+Open **Alert investigation** at http://127.0.0.1:5173/operations?view=alerts. Choose a timeline button to pin that revision. Each Events button opens the source deliveries for one window. Supporting events opens the selected revision's combined references. Historical selections hide current actions. Seed 41 with 1,000 people gives the following reproducible observations. The old replay repeated the same 328 event IDs on every row.
+
+| Revision | Available | Evidence for this state | Unique event IDs |
+| --- | --- | --- | ---: |
+| 1 · Confirmed | 24:30 | 20:00–22:00 had 74/78 WA (94.9%). 22:00–24:00 had 82/82 (100%). | 328 |
+| 2 · Recovering | 38:30 | 36:00–38:00 had 27/68 WA (39.7%). | 138 |
+| 3 · Recovered | 40:30 | The first eligible window plus 38:00–40:00 with 37/90 WA (41.1%). | 320 |
+
+Each revision retains the original trigger separately, including the 45.7% reference and 70.7% threshold. The last count includes the 138 earlier recovery IDs and 182 additional IDs. To see independent contributors, restart with seed 4 and 1,000 people. At 35:00 the complaint surge has recovered and the wrong-answer increase is still confirmed.
+
 The case is an investigation prompt only. Source approval still follows [human review](../architecture/operations.md#simulation-and-decision). There is no automatic verdict or standing change.
 
 ## Reproduce the data
@@ -58,31 +70,44 @@ The median first acceptance was 1,201.127 seconds among solved participant/probl
 
 [ADR 018](../decisions/018-statistical-monitor.md) records the selection. Development used seeds 101–102, validation 201–203 and final testing 301–305. Each seed spans both 40 and 1,000 participants and the same twelve scenarios. All variants stay together, giving 48, 72 and 120 one-hour contests respectively. Each final scenario has five independent seed families and two densities. Combinations are separately exercised by unit tests.
 
-Version 1 thresholds are engineering hypotheses. Compare policies by validation incident F1, selecting core within 0.02 of the best, then using declaration order to break ties. Core combines handbook, latency, pending and duplicates. Triage adds complaints. Fast replaces handbook in triage with rolling. Validation selected **triage** before the first final run. Its 44 TP, 3 FP and 16 FN give 93.62% precision, 73.33% recall and 0.8224 F1. Fast tied. The handbook confirmation constraint was retained. The freeze binds generator, cleaning, features, detector, grouping, matching and partition code to digest `d79868b129da3cce0924b7ab4ce63c7236f0c09d97509fd9d8012d17208aaebc`. The local freeze is a reproducibility check. A developer with filesystem access can replace it.
+Version 1 thresholds are engineering hypotheses. Compare policies by validation incident F1, selecting core within 0.02 of the best, then using declaration order to break ties. Core combines handbook, latency, pending and duplicates. Triage adds complaints. Fast replaces handbook in triage with rolling. Validation selected **triage** before the first final run. Its 44 TP, 3 FP and 16 FN give 93.62% precision, 73.33% recall and 0.8224 F1. Fast tied. The handbook confirmation constraint was retained. The original freeze binds generator, cleaning, features, detector, grouping, matching and partition code to digest `d79868b129da3cce0924b7ab4ce63c7236f0c09d97509fd9d8012d17208aaebc`. The local freeze is a reproducibility check. A developer with filesystem access can replace it.
 
 Count one detection per alert key at first confirmation. Match chronologically, then by stable key. Only same problem or infrastructure-wide scope is eligible. Observation intervals must intersect the fault and detection must occur between onset and 150 seconds after recovery. Resolve ambiguity by earliest onset then fault ID. Consume each truth once. A repeat compatible alert is a duplicate and a false positive. Unmatched labels are misses. The match identifies a prompt to investigate within scope and time, without requiring a correct causal diagnosis. For single corrections, the injection interval includes the affected submission before the replacement arrives. Ambiguity and report abuse are operational events, not proven judge failures.
 
 ## Results
 
+### Review regression
+
+External review reproduced the original evaluation at `844be7e`. The corrected run used all 240 contests and the same thresholds, partitions, matching code and selection rule. These families are a regression benchmark. Fresh independent evidence would require new families. Detector 1.1 selected triage again at validation F1 0.8224. The updated source digest is `5ffb751d643d0e50bd462609819e209280e64fcc50b68689dae08cc1850ec354`.
+
+| Triage on 120 test contests | TP | FP | FN | Precision | Recall | F1 | Median s | P95 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reviewed | 71 | 12 | 29 | 0.8554 | 0.7100 | 0.7760 | 150 | 750 |
+| Corrected | 71 | 11 | 29 | 0.8659 | 0.7100 | 0.7802 | 150 | 750 |
+
+Only the 40-person outage at seed 304 changed triage counts. Pending work first triggered at 24:30. At 36:30 the pending signal withdrew while a late latency finding showed recovery. At 38:30 the latency finding became confirmed. The old implementation forgot the closed group's membership and counted a second key. The correction revises the existing investigation, removing one duplicate false positive. The same duplicate disappeared for core and fast. Standalone latency gained one false positive (23 to 24) because the corrected scan made the renewed latency confirmation visible on the same outage. Group recovery still had 59 observations with a median of 270 seconds.
+
+### Detector comparison
+
 Validation F1 is shown alongside test measurements. Detection delay runs from onset to first available confirmation, only for matches. P95 uses nearest rank. Recovery is the median delay to the first recorded recovery at or after actual recovery among matched incidents with such an observation. Unobserved recoveries and misses are excluded from delay summaries. Healthy rates use 20 healthy or hard-control hours. Duplicates are fractions of all alert keys. Mean detector time per contest excludes generation and features. Policy cost adds the individual measured detector costs to grouping time. Timings vary by host.
 
 | Detector | Val F1 | TP | FP | FN | Precision | Recall | F1 | Median s | P95 s | Healthy FP/h | Duplicates | Recovered | Recovery s | Mean ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| handbook | 0.2857 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 270.0 | 270 | 0.0 | 0.0 | 18 | 270.0 | 0.8 |
-| static | 0.2973 | 20 | 5 | 80 | 0.8 | 0.2 | 0.32 | 150.0 | 510 | 0.25 | 0.0 | 15 | 270 | 0.69 |
-| rolling | 0.3333 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 150.0 | 150 | 0.0 | 0.0 | 18 | 270.0 | 0.77 |
-| z | 0.3288 | 20 | 10 | 80 | 0.6667 | 0.2 | 0.3077 | 150.0 | 150 | 0.05 | 0.0 | 20 | 270.0 | 1.05 |
-| mad | 0.2637 | 20 | 21 | 80 | 0.4878 | 0.2 | 0.2837 | 150.0 | 150 | 0.15 | 0.0244 | 19 | 270 | 1.5 |
-| ewma | 0.3288 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 150.0 | 270 | 0.0 | 0.0 | 20 | 270.0 | 0.79 |
-| cusum | 0.3333 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 270.0 | 390 | 0.0 | 0.0 | 20 | 270.0 | 0.8 |
-| complaints | 0.4819 | 27 | 11 | 73 | 0.7105 | 0.27 | 0.3913 | 150 | 870 | 0.15 | 0.0 | 14 | 270.0 | 1.66 |
-| reporters | 0.2115 | 21 | 62 | 79 | 0.253 | 0.21 | 0.2295 | 150 | 870 | 0.6 | 0.0 | 11 | 270 | 1.66 |
-| latency | 0.2439 | 17 | 23 | 83 | 0.425 | 0.17 | 0.2429 | 150 | 1110 | 0.0 | 0.575 | 14 | 330.0 | 1.68 |
-| pending | 0.2118 | 16 | 22 | 84 | 0.4211 | 0.16 | 0.2319 | 510.0 | 990 | 0.0 | 0.5789 | 0 | — | 0.65 |
-| duplicates | 0.1644 | 10 | 12 | 90 | 0.4545 | 0.1 | 0.1639 | 150.0 | 150 | 0.0 | 0.5455 | 10 | 270.0 | 0.61 |
-| core | 0.6364 | 50 | 1 | 50 | 0.9804 | 0.5 | 0.6623 | 210.0 | 390 | 0.0 | 0.0196 | 48 | 270.0 | 3.77 |
-| triage | 0.8224 | 71 | 12 | 29 | 0.8554 | 0.71 | 0.776 | 150 | 750 | 0.15 | 0.012 | 59 | 270 | 5.44 |
-| fast | 0.8224 | 71 | 12 | 29 | 0.8554 | 0.71 | 0.776 | 150 | 750 | 0.15 | 0.012 | 59 | 270 | 5.4 |
+| handbook | 0.2857 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 270.0 | 270 | 0.0 | 0.0 | 18 | 270.0 | 0.94 |
+| static | 0.2973 | 20 | 5 | 80 | 0.8 | 0.2 | 0.32 | 150.0 | 510 | 0.25 | 0.0 | 15 | 270 | 0.86 |
+| rolling | 0.3333 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 150.0 | 150 | 0.0 | 0.0 | 18 | 270.0 | 0.97 |
+| z | 0.3288 | 20 | 10 | 80 | 0.6667 | 0.2 | 0.3077 | 150.0 | 150 | 0.05 | 0.0 | 20 | 270.0 | 0.95 |
+| mad | 0.2637 | 20 | 21 | 80 | 0.4878 | 0.2 | 0.2837 | 150.0 | 150 | 0.15 | 0.0244 | 19 | 270 | 1.7 |
+| ewma | 0.3288 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 150.0 | 270 | 0.0 | 0.0 | 20 | 270.0 | 0.87 |
+| cusum | 0.3333 | 20 | 0 | 80 | 1.0 | 0.2 | 0.3333 | 270.0 | 390 | 0.0 | 0.0 | 20 | 270.0 | 0.88 |
+| complaints | 0.4819 | 27 | 11 | 73 | 0.7105 | 0.27 | 0.3913 | 150 | 870 | 0.15 | 0.0 | 14 | 270.0 | 1.75 |
+| reporters | 0.2115 | 21 | 62 | 79 | 0.253 | 0.21 | 0.2295 | 150 | 870 | 0.6 | 0.0 | 11 | 270 | 1.86 |
+| latency | 0.2439 | 17 | 24 | 83 | 0.4146 | 0.17 | 0.2411 | 150 | 1110 | 0.0 | 0.5854 | 14 | 330.0 | 1.86 |
+| pending | 0.2118 | 16 | 22 | 84 | 0.4211 | 0.16 | 0.2319 | 510.0 | 990 | 0.0 | 0.5789 | 0 | — | 0.69 |
+| duplicates | 0.1644 | 10 | 12 | 90 | 0.4545 | 0.1 | 0.1639 | 150.0 | 150 | 0.0 | 0.5455 | 10 | 270.0 | 0.67 |
+| core | 0.6364 | 50 | 0 | 50 | 1.0 | 0.5 | 0.6667 | 210.0 | 390 | 0.0 | 0.0 | 48 | 270.0 | 4.24 |
+| triage | 0.8224 | 71 | 11 | 29 | 0.8659 | 0.71 | 0.7802 | 150 | 750 | 0.15 | 0.0 | 59 | 270 | 6.0 |
+| fast | 0.8224 | 71 | 11 | 29 | 0.8659 | 0.71 | 0.7802 | 150 | 750 | 0.15 | 0.0 | 59 | 270 | 6.02 |
 
 ### Selected policy by exercise
 
@@ -98,20 +123,20 @@ Validation F1 is shown alongside test measurements. Detection delay runs from on
 | flood | 10 | 0 | 0 |
 | spam | 10 | 1 | 0 |
 | correction | 0 | 1 | 10 |
-| outage | 10 | 2 | 0 |
+| outage | 10 | 1 | 0 |
 | recovery | 5 | 0 | 5 |
 
-Resampling five whole test families 2,000 times with seed 41 gives a descriptive 95% percentile interval of 0.714 to 0.821 for triage F1. With just five independent families this interval is exploratory.
+Resampling five whole test families 2,000 times with seed 41 gives a descriptive 95% percentile interval of 0.725 to 0.821 for triage F1. With just five independent families this interval is exploratory.
 
 ### Implications
 
-The selected policy detected 26/50 sparse incidents with one false alert and 45/50 dense incidents with eleven false alerts. Its complexity improved coverage over the handbook alone by adding independent operational signals. It still missed all ten single corrections. [Preview freshness](../../integrations/simulator/preview.py) independently invalidates a pinned calculation when a source revision changes. A sparse checker change can remain invisible to the WA screen by design. All 15 missed checker, overlap and recovery exercises were sparse. Keep manual complaint intake and direct evidence review available.
+The selected policy detected 26/50 sparse incidents with zero false alerts and 45/50 dense incidents with eleven false alerts. Its complexity improved coverage over the handbook alone by adding independent operational signals. It still missed all ten single corrections. [Preview freshness](../../integrations/simulator/preview.py) independently invalidates a pinned calculation when a source revision changes. A sparse checker change can remain invisible to the WA screen by design. All 15 missed checker, overlap and recovery exercises were sparse. Keep manual complaint intake and direct evidence review available.
 
 The static rule can flag a difficult problem throughout a healthy contest. Median/MAD and smoothed z screens still raised 21 and 10 false positives. Standalone infrastructure screens often issued correlated problem alerts. Grouping reduced repeated signals. Counts can catch spam while distinct-reporter thresholds can miss it. Validation and test performance differ. No estimate here establishes real contest accuracy.
 
 ## Resource measurements
 
-One isolated local trial per size on the Apple Silicon development machine. Seed 41, recovery exercise, one Python process at a time. Seconds except the final two columns. The clock advances 65 real-equivalent seconds at 60× in a single sleep-free call. Quality includes manifest hashing. Persistence includes commit into a fresh schema with indexes. API time is the median of five warm authenticated in-process requests after one warm-up at minute 25. Peak resident memory covers the Python process including this harness. PostgreSQL, OS cache and browser memory are excluded.
+These original pre-review measurements describe detector 1.0. The larger 1.1 evidence records need separate capacity measurements. One isolated local trial per size on the Apple Silicon development machine. Seed 41, recovery exercise, one Python process at a time. Seconds except the final two columns. The clock advances 65 real-equivalent seconds at 60× in a single sleep-free call. Quality includes manifest hashing. Persistence includes commit into a fresh schema with indexes. API time is the median of five warm authenticated in-process requests after one warm-up at minute 25. Peak resident memory covers the Python process including this harness. PostgreSQL, OS cache and browser memory are excluded.
 
 | People | Attempts | Events | Generate | Quality | Replay | Aggregate | Features | Detect | Persist | API ms | Peak MiB |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -124,8 +149,8 @@ At 10,000 participants, EXPLAIN ANALYZE showed a backward index-only scan on obs
 
 ## Verification and limits
 
-255 Python cases including 198 prior cases, six frontend component cases and 90 browser journeys passed locally. Browser coverage includes Chromium, Firefox and WebKit with 30 tests per engine and 66 automated axe checks, including three source dialog scans added and rerun across the browser matrix after desktop visual review. Keyboard inspection, themes and 390 px reflow were exercised. Manual screen-reader and native Safari checks remain open.
+262 Python cases (181 unit and 81 integration), six frontend component cases and 90 browser journeys passed locally. Browser coverage includes Chromium, Firefox and WebKit with 30 tests per engine and 78 automated axe checks, including the source dialog, historical selection, recovery, mobile and grouped evidence. Keyboard inspection, themes and 390 px reflow were exercised. Manual screen-reader and native Safari checks remain open.
 
-Domain coverage remained 401/401 statements and 84/84 branches. A separate run measured 195/202 statements and 56/64 branches in the simulator, 462/522 and 168/202 in imported intelligence modules, 1224/1243 and 140/152 in the API, 165/210 and 52/72 in the worker, and 257/278 and 68/74 in database Python. This excludes SQL, browser processes and optional offline scripts absent from the Python test run.
+Domain coverage remained 401/401 statements and 84/84 branches. A separate run measured 195/202 statements and 56/64 branches in the simulator, 493/551 and 184/216 in imported intelligence modules, 1243/1263 and 144/156 in the API, 165/210 and 52/72 in the worker, and 272/293 and 74/80 in database Python. This excludes SQL, browser processes and optional offline scripts absent from the Python test run.
 
 Only generated synthetic observations are supported. The dashboard exercise is bounded at 1,000 participants and one current replay per contest. Historical runs remain stored. Production retention, sustained throughput, operator studies, causal diagnosis and real-source calibration remain open. Learning status is unverified.

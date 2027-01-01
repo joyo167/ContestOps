@@ -24,6 +24,8 @@ A fixed WA threshold can flag persistent difficulty. A pooled WA comparison miss
 
 Trial the validation-selected triage policy. Prepare a deterministic synthetic stream and versioned as-of windows under a worker lease. Expose time-bounded evidence to reviewers and directors. Only a director can create or link an investigation. Keep evaluation truth outside the application.
 
+Following external review of `844be7e`, separate recovery eligibility from published state. Retain every contributor and its trigger, transition and correction observations at each revision. Preserve group identity through withdrawal and reopening. Bind source reads to the chosen revision and window. The existing JSON representation supports this change without a schema migration. This decision remains proposed pending external re-review.
+
 ## Reasoning
 
 Five-window pooling, sample floors and confirmation reduce sensitivity to sparse change. Supplement with queue, backlog, duplicate and report screens. Choose using held-out contest families with a frozen protocol.
@@ -38,7 +40,7 @@ Late revisions can withdraw an apparent signal. Low volume can hide meaningful c
 
 ## Evidence
 
-The [study](../engineering/phase-4.md#results) reports 71 matches, 12 false positives and 29 misses for triage. [Design](../architecture/monitor.md) and [boundary tests](../../tests/unit/test_intelligence.py) detail constraints.
+The [study](../engineering/phase-4.md#results) originally reported 71 matches, 12 false positives and 29 misses for triage. The [regression run](../engineering/phase-4.md#review-regression) retained all matches and misses with 11 false positives after resolving one duplicate investigation. [Design](../architecture/monitor.md) and [boundary tests](../../tests/unit/test_intelligence.py) detail constraints.
 
 ## Conditions for reconsideration
 
